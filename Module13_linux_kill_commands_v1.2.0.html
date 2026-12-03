@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Linux Kill Commands &amp; Process Management | v1.2.0</title><style>
+  :root {
+    --bg: #0f172a;
+    --panel: #111827;
+    --panel2: #1e293b;
+    --card: #ffffff;
+    --text: #e5e7eb;
+    --muted: #cbd5e1;
+    --accent: #38bdf8;
+    --accent2: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --cmd: #020617;
+    --shadow: 0 15px 40px rgba(0,0,0,.25);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(56,189,248,.20), transparent 35%),
+      radial-gradient(circle at bottom right, rgba(34,197,94,.15), transparent 30%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  header {
+    padding: 42px 22px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .linux-orbit {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border: 2px dashed rgba(56,189,248,.35);
+    border-radius: 50%;
+    left: 50%;
+    top: -140px;
+    transform: translateX(-50%);
+    animation: spin 22s linear infinite;
+  }
+
+  .linux-orbit::before,
+  .linux-orbit::after {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 25px rgba(56,189,248,.7);
+  }
+
+  .linux-orbit::before { left: 20px; top: 35px; }
+  .linux-orbit::after { right: 18px; bottom: 42px; background: var(--accent2); }
+
+  @keyframes spin {
+    to { transform: translateX(-50%) rotate(360deg); }
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 8px 14px;
+    background: rgba(56,189,248,.12);
+    border: 1px solid rgba(56,189,248,.4);
+    border-radius: 999px;
+    color: #bae6fd;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    margin: 8px auto;
+    font-size: clamp(30px, 5vw, 54px);
+    line-height: 1.1;
+    max-width: 1000px;
+  }
+
+  .subtitle {
+    max-width: 880px;
+    margin: 14px auto 0;
+    color: var(--muted);
+    font-size: 18px;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(15,23,42,.92);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(255,255,255,.08);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+
+  nav .nav-inner {
+    max-width: 1180px;
+    margin: auto;
+    display: flex;
+    gap: 10px;
+    padding: 10px 16px;
+    overflow-x: auto;
+  }
+
+  nav a {
+    color: #e0f2fe;
+    text-decoration: none;
+    padding: 8px 12px;
+    white-space: nowrap;
+    border-radius: 999px;
+    font-size: 14px;
+    background: rgba(255,255,255,.06);
+    transition: .25s ease;
+  }
+
+  nav a:hover {
+    background: rgba(56,189,248,.22);
+    transform: translateY(-2px);
+  }
+
+  main {
+    max-width: 1180px;
+    margin: auto;
+    padding: 26px 16px 60px;
+  }
+
+  section {
+    margin: 26px 0;
+    padding: 26px;
+    background: rgba(17,24,39,.84);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    animation: fadeUp .8s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: 30px;
+    color: #f8fafc;
+  }
+
+  h3 {
+    color: #bfdbfe;
+    margin-top: 0;
+  }
+
+  .grid {
+    display: grid;
+    gap: 18px;
+  }
+
+  .grid.two { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .grid.three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .grid.four { grid-template-columns: repeat(4, minmax(0,1fr)); }
+
+  @media (max-width: 900px) {
+    .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: linear-gradient(145deg, rgba(30,41,59,.96), rgba(15,23,42,.96));
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 16px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+    min-height: 140px;
+    transition: transform .25s ease, border-color .25s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(56,189,248,.55);
+  }
+
+  .card::after {
+    content: "";
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    right: -30px;
+    bottom: -30px;
+    background: rgba(56,189,248,.09);
+    border-radius: 50%;
+  }
+
+  .icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(56,189,248,.16);
+    margin-bottom: 12px;
+    font-size: 24px;
+  }
+
+  .simple {
+    color: var(--muted);
+  }
+
+  .compare {
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 720px;
+    background: rgba(2,6,23,.35);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 14px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    vertical-align: top;
+    text-align: left;
+  }
+
+  th {
+    background: rgba(56,189,248,.18);
+    color: #e0f2fe;
+  }
+
+  .terminal {
+    background: var(--cmd);
+    border: 1px solid rgba(148,163,184,.35);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.03);
+  }
+
+  .terminal-bar {
+    background: #111827;
+    padding: 10px 14px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ef4444;
+  }
+  .dot.yellow { background: #f59e0b; }
+  .dot.green { background: #22c55e; }
+
+  pre {
+    margin: 0;
+    padding: 18px;
+    overflow-x: auto;
+    color: #d1fae5;
+    font-size: 15px;
+  }
+
+  code {
+    font-family: Consolas, Monaco, "Courier New", monospace;
+  }
+
+  .prompt-line {
+    white-space: nowrap;
+    overflow: hidden;
+    border-right: 3px solid var(--accent2);
+    width: 0;
+    animation: typing 5s steps(62, end) infinite, cursor .8s step-end infinite;
+  }
+
+  @keyframes typing {
+    0% { width: 0; }
+    45% { width: 100%; }
+    80% { width: 100%; }
+    100% { width: 0; }
+  }
+
+  @keyframes cursor {
+    50% { border-color: transparent; }
+  }
+
+  .flow {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .flow-step {
+    flex: 1 1 190px;
+    background: rgba(2,6,23,.42);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 15px;
+    padding: 16px;
+    position: relative;
+  }
+
+  .flow-step span {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #00111d;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(34,197,94,.16);
+    color: #bbf7d0;
+    font-size: 13px;
+    margin: 3px;
+  }
+
+  .warning {
+    background: rgba(245,158,11,.12);
+    border: 1px solid rgba(245,158,11,.45);
+    color: #fde68a;
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+
+  .danger {
+    background: rgba(239,68,68,.12);
+    border: 1px solid rgba(239,68,68,.45);
+    color: #fecaca;
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+
+  .success {
+    background: rgba(34,197,94,.12);
+    border: 1px solid rgba(34,197,94,.45);
+    color: #bbf7d0;
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+
+  details {
+    background: rgba(2,6,23,.36);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin: 12px 0;
+  }
+
+  summary {
+    cursor: pointer;
+    color: #e0f2fe;
+    font-weight: bold;
+  }
+
+  .command-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 760px) {
+    .command-grid { grid-template-columns: 1fr; }
+  }
+
+  .cmd-card {
+    border: 1px solid rgba(255,255,255,.10);
+    background: rgba(2,6,23,.45);
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .cmd-card code {
+    color: #86efac;
+    font-size: 16px;
+  }
+
+  .mini-title {
+    color: #f8fafc;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  .quiz {
+    counter-reset: q;
+  }
+
+  .quiz details summary::before {
+    counter-increment: q;
+    content: "Q" counter(q) ". ";
+  }
+
+  footer {
+    text-align: center;
+    color: #94a3b8;
+    padding: 25px;
+    border-top: 1px solid rgba(255,255,255,.08);
+  }
+
+  .tagline {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .linux-stack {
+    display: grid;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .stack-layer {
+    background: rgba(56,189,248,.12);
+    border: 1px solid rgba(56,189,248,.30);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    animation: pulseLayer 3s infinite ease-in-out;
+  }
+
+  .stack-layer:nth-child(2) { animation-delay: .3s; }
+  .stack-layer:nth-child(3) { animation-delay: .6s; }
+  .stack-layer:nth-child(4) { animation-delay: .9s; }
+
+  @keyframes pulseLayer {
+    0%, 100% { transform: scale(1); background: rgba(56,189,248,.12); }
+    50% { transform: scale(1.015); background: rgba(34,197,94,.14); }
+  }
+
+  .distros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .distro {
+    flex: 1 1 150px;
+    background: rgba(255,255,255,.06);
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.09);
+    text-align: center;
+    transition: .25s;
+  }
+
+  .distro:hover {
+    background: rgba(56,189,248,.15);
+    transform: translateY(-4px);
+  }
+
+  .lab-checklist li {
+    margin: 10px 0;
+  }
+
+  .kbd {
+    border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.09);
+    padding: 2px 8px;
+    border-radius: 7px;
+    font-family: Consolas, monospace;
+  }
+
+  .print-note {
+    display: none;
+  }
+
+  @media print {
+    body { background: #fff; color: #111; }
+    nav, .linux-orbit { display: none; }
+    section { box-shadow: none; background: #fff; color: #111; border: 1px solid #ccc; }
+    .card, .cmd-card, details, .terminal { background: #fff; color: #111; border: 1px solid #ccc; }
+    pre { color: #111; background: #f3f4f6; }
+    .simple, .subtitle { color: #333; }
+    .print-note { display: block; }
+  }
+
+
+  
+:root{--text:#e5e7eb;--muted:#b8c8dc} body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif} header{text-align:left;max-width:1180px;margin:auto;padding:48px 24px 26px} h1{margin:10px 0;font-size:clamp(34px,5vw,58px)} .subtitle{margin:12px 0;max-width:850px} .tagline{justify-content:flex-start} .eyebrow{font:700 12px Consolas,monospace;letter-spacing:2px;color:#7dd3fc} .header-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:center} .header-visual{background:#020617;border:1px solid #334155;border-radius:18px;padding:22px;box-shadow:var(--shadow)} .header-visual .line{font:14px Consolas,monospace;color:#a7f3d0;margin:10px 0} .status-dot{display:inline-block;width:9px;height:9px;background:#22c55e;border-radius:50%;box-shadow:0 0 16px #22c55e;margin-right:8px;animation:blink 2s infinite} @keyframes blink{50%{opacity:.45}} h2{font-size:clamp(24px,3vw,31px);line-height:1.25} h3{margin:20px 0 8px} .card h3{margin-top:0} .section-label{font:700 12px Consolas,monospace;color:#7dd3fc;letter-spacing:1.4px;margin-bottom:8px} .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0} button{font:inherit;cursor:pointer;color:var(--text);background:#1e293b;border:1px solid #52627a;border-radius:9px;padding:8px 12px} button:hover{border-color:var(--accent);background:#17354a} button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #38bdf8;outline-offset:3px} .primary{background:#0b3952;color:#e0f2fe;border-color:#38bdf8} .danger-btn{border-color:#ef4444;color:#fecaca} .terminal{margin:12px 0} .terminal-bar strong{font-size:12px;color:#94a3b8;letter-spacing:.5px} .copy{margin-left:auto;font-size:12px;padding:4px 9px} .terminal pre{white-space:pre;line-height:1.65} p code,li code,td code{color:#86efac;background:#02061766;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere} .card{min-height:0} .warning,.danger,.success{margin:12px 0} .compare table{min-width:640px} .table-tight th,.table-tight td{padding:10px 12px} .track{height:9px;background:#334155;border-radius:999px;overflow:hidden;flex:1} .fill{width:0;height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .3s} .progress-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;padding:14px;background:#111827;border:1px solid #334155;border-radius:14px} .progress-box strong{font-size:14px} .completion{display:flex;align-items:center;gap:10px;margin-top:20px;color:var(--muted)} input[type=checkbox],input[type=radio]{accent-color:#22c55e;width:17px;height:17px;flex:none} .signal-flow{display:grid;grid-template-columns:1fr 50px 1fr 50px 1fr;align-items:center;gap:8px;margin:20px 0} .signal-node{border:1px solid #46627c;border-radius:14px;background:#0a192d;padding:18px;text-align:center;font-family:Consolas,monospace} .signal-arrow{height:2px;background:#38bdf8;position:relative} .signal-arrow::after{content:'';position:absolute;top:-4px;width:10px;height:10px;border-radius:50%;background:#86efac;box-shadow:0 0 10px #86efac;animation:travel 2s linear infinite} @keyframes travel{0%{left:0}100%{left:calc(100% - 10px)}} .state-view{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0} .state-box{border:1px solid #334155;border-radius:13px;padding:14px;background:#101d30} .state-box strong{display:block;font-family:Consolas,monospace;color:#7dd3fc;font-size:22px} .sim-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:18px} .sim-output{height:310px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;color:#d1fae5;background:#020617;font:14px/1.6 Consolas,monospace} .sim-form{display:flex;gap:8px;align-items:center;background:#020617;padding:12px;color:#86efac} .sim-form input{min-width:0;flex:1;background:#0f172a;color:white;border:1px solid #52627a;border-radius:8px;padding:10px;font:14px Consolas,monospace} .sim-form button{flex:none} .sim-table{width:100%;min-width:0;font-size:13px} .sim-table td,.sim-table th{padding:9px 6px} .state-tag{font:700 12px Consolas,monospace;color:#86efac} .state-tag.stop{color:#fde68a} .state-tag.dead{color:#fca5a5} .quick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0} .quick button{font:12px Consolas,monospace} .quiz-question{padding:14px 0;border-bottom:1px solid #334155} .quiz-question label{display:flex;align-items:flex-start;gap:8px;margin:8px 0} .feedback{font-weight:600;color:#7dd3fc} .refs a{color:#7dd3fc;overflow-wrap:anywhere} .read-progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#38bdf8,#22c55e);z-index:100;width:0} .light{--bg:#e8f0f8;--text:#172b43;--muted:#42566e;--shadow:0 8px 30px #3c58771a;background:#e8f0f8;color:var(--text)} .light section,.light .card,.light .cmd-card,.light .flow-step,.light details,.light .progress-box,.light .state-box,.light .signal-node{background:#fff;border-color:#cbd5e1;color:var(--text)} .light h2,.light h3,.light .mini-title,.light summary,.light .section-label,.light .eyebrow{color:#134c77} .light p code,.light li code,.light td code,.light .cmd-card code{color:#075943;background:#e1f3ef} .light table{background:#fff} .light th{background:#dbeafe;color:#123a5c} .light td{border-color:#d7e0ea} .light .warning{background:#fff5da;color:#744607} .light .danger{background:#fff0f0;color:#8f2020} .light .success{background:#e2f8ec;color:#145732} .light .pill{background:#d1fae5;color:#145732} .light .feedback,.light .refs a{color:#075985} .light button{color:#e5e7eb} .light .state-tag{color:#17623d} .light .state-tag.stop{color:#92400e} .light .state-tag.dead{color:#a52222} .large{font-size:19px} .reduced *, .reduced *::before,.reduced *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}} @media(max-width:800px){.header-grid,.sim-layout{grid-template-columns:1fr}.state-view{grid-template-columns:repeat(2,1fr)} section{padding:18px}.signal-flow{grid-template-columns:1fr}.signal-arrow{width:2px;height:22px;margin:auto}.signal-arrow::after{display:none}.sim-form{flex-wrap:wrap}.sim-form input{flex-basis:55%}.header-visual{display:none}} @media print{body,body.light{background:white!important;color:#111!important} header{padding:10px} nav,.toolbar,.copy,.read-progress,.progress-box,.completion,.sim-form,.quick,#grade,#resetQuiz{display:none!important} section,.card,.cmd-card,details,.state-box,.signal-node,.flow-step,.terminal,.header-visual{background:white!important;color:#111!important;border:1px solid #aaa!important;box-shadow:none!important;animation:none!important} h1,h2,h3,.section-label,.eyebrow,.simple,.subtitle,.state-box strong,.refs a,summary{color:#111!important} .terminal-bar{background:#eee!important}.terminal pre,.sim-output{background:#f3f4f6!important;color:#111!important;white-space:pre-wrap;overflow-wrap:anywhere} .warning,.danger,.success{color:#111!important;background:#fff!important} p code,li code,td code{color:#111!important;background:#eee!important} table{min-width:0!important;background:white!important} th{color:#111!important;background:#eee!important} td,th{border-color:#ccc!important} .compare{overflow:visible} .sim-output{height:auto} .grid,.sim-layout,.header-grid{display:block}.card,.cmd-card,.terminal{break-inside:avoid} section{break-inside:auto} }
+
+/* v1.2.0 reading layer */
+:root{--bg:#0c1423;--text:#e8edf5;--muted:#b9c9dc;--accent:#67d3ff}body{font-size:16px;line-height:1.75;background:radial-gradient(ellipse at 0 0,#153047 0,transparent 35%),var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1120px;padding:18px 24px 60px}header{max-width:1120px}section{padding:clamp(18px,3.1vw,36px);margin:24px 0;animation:none;scroll-margin-top:76px;min-width:0;background:#111c2d;border-color:#314259}section p{max-width:84ch;margin:10px 0 16px}h2{letter-spacing:-.025em;margin-bottom:18px}h3{font-size:1.14em;line-height:1.4;margin:24px 0 10px}h3 code{color:inherit}.card{background:#17263a;border-color:#35475c;padding:18px;min-width:0}.card:hover{transform:none}.card::after{display:none}.grid{gap:12px}.card p{margin-bottom:0}.nav-inner{scrollbar-width:thin}nav a{font-weight:600;font-size:13px}section .compare{border:1px solid #34465a;border-radius:12px;margin:14px 0;max-width:100%;overflow-x:auto}table{line-height:1.55;font-size:.94em}th{background:#203c54}td,th{padding:12px 14px}tr:nth-child(even) td{background:#ffffff04}td code{white-space:normal}.terminal{border-color:#435770;max-width:100%;min-width:0}.terminal pre{font-size:.91em;padding:16px;line-height:1.65;white-space:pre;overflow:auto}.terminal-bar{gap:6px;flex-wrap:wrap}.terminal-bar strong{color:#c2d1e2}.terminal-bar .copy{font-size:12px}.terminal-bar .dot{width:9px;height:9px}.takeaway{padding:14px 18px;border-left:3px solid #67d3ff;background:#122a40;border-radius:0 10px 10px 0;margin:0 0 22px}.takeaway strong{font-size:1.08em;color:#dbf2ff}.takeaway p{margin:4px 0 0;color:#cfdeed}.kicker{font:700 12px/1.5 Consolas,monospace;letter-spacing:1px;color:#81d7fb}.start-here{border:1px solid #3c556e;border-radius:14px;padding:18px;margin:16px 0 22px;background:#142238}.path-grid,.signal-quick,.syntax,.job-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 20px}.path-grid a,.signal-quick>div,.syntax>div,.job-steps>div{background:#0d192b;border:1px solid #3b4e66;padding:14px;border-radius:10px;min-width:0;text-decoration:none;color:var(--text)}.path-grid b,.path-grid small,.signal-quick b,.signal-quick small,.syntax small{display:block}.path-grid b{color:#8ee2ff}.path-grid small,.signal-quick small,.syntax small{color:var(--muted);margin-top:5px;font-size:.88em}.signal-quick code,.syntax code{display:block;color:#a6f4cc;font-size:1.1em;margin-bottom:7px}.job-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.job-steps p{margin:5px 0 0}.lesson-step{border:1px solid #3b4d64;background:#101a2a;border-radius:14px;padding:clamp(14px,2vw,24px);margin:18px 0;scroll-margin-top:78px;min-width:0}.lesson-step h3{display:flex;gap:12px;align-items:center;margin:0 0 12px;color:#d8ecff}.step-num{display:inline-grid;place-items:center;min-width:36px;height:36px;background:#18445e;border:1px solid #3d819e;border-radius:8px;font:700 15px Consolas,monospace;color:#a3e5ff}.read-result,.lab-goal{background:#16283c;border-radius:8px;padding:12px 14px;margin:12px 0;color:#d2e2f2}.sample{background:#0b1320;border:1px solid #34495e;border-radius:10px;padding:12px;margin:12px 0}.sample pre{padding:8px 0;color:#c7efde;overflow:auto}.advanced{border:1px solid #41526a;background:#101a2a;padding:14px 16px;margin:16px 0}.advanced summary{font-weight:650;color:#bce8ff}.advanced summary::after{content:' · optional detail';color:var(--muted);font-size:.8em;font-weight:400}.completion{padding-top:14px;border-top:1px solid #34445b}.warning,.danger,.success{line-height:1.65}.revision{color:var(--muted)}kbd{font:inherit;background:#293c52;border:1px solid #62758a;border-radius:5px;padding:1px 5px}.light .takeaway,.light .read-result,.light .lab-goal{background:#e6f1fb;color:#18364d}.light .takeaway strong,.light .takeaway p,.light .lesson-step h3{color:#173a56}.light .start-here,.light .lesson-step,.light .path-grid a,.light .signal-quick>div,.light .syntax>div,.light .job-steps>div,.light .sample{background:#f7fbff;border-color:#b8cbdc;color:#17364c}.light .path-grid b,.light .signal-quick code,.light .syntax code,.light .sample pre,.light .kicker,.light .advanced summary{color:#125d80}.light .step-num{background:#d4eaf9;color:#164e70;border-color:#9cbbd0}.light kbd{background:#e5edf5;color:#17364c}.light .header-visual .eyebrow{color:#7dd3fc}.light h1 span{color:#08789c!important}.large{font-size:19px} @media(max-width:760px){main{padding:12px}section{padding:16px}.path-grid,.signal-quick,.syntax,.job-steps{grid-template-columns:1fr}.lesson-step{padding:14px}.terminal pre{font-size:.86em}.state-view{grid-template-columns:repeat(2,minmax(0,1fr))} .compare table{min-width:560px}.sim-table{min-width:0!important}.grid.four,.grid.three,.grid.two{grid-template-columns:minmax(0,1fr)}} @media print{.takeaway,.read-result,.lab-goal,.start-here,.lesson-step,.sample,.advanced,.signal-quick>div,.syntax>div,.path-grid a,.job-steps>div{background:white!important;color:#111!important;border:1px solid #ccc!important}.takeaway strong,.takeaway p,.sample pre,.kicker,.step-num,.signal-quick code,.syntax code,.path-grid b,.path-grid small,.signal-quick small,.syntax small,.advanced summary{color:#111!important}.lesson-step{break-inside:auto}.terminal{break-inside:avoid}.terminal pre{white-space:pre-wrap;overflow-wrap:anywhere}.advanced summary::after{content:''}.header-visual{display:none!important}kbd{background:white!important;color:#111!important}}
+</style></head><body><div class="read-progress" id="readingProgress"></div><header><div class="header-grid"><div><div class="eyebrow">GNU / LINUX TRAINING • PROCESS CONTROL</div><h1>Linux <span style="color:#38bdf8">kill</span> commands &amp; signals</h1><p class="subtitle">Learn how to find, inspect, pause, resume and stop Linux processes safely — one practical example at a time.</p><div class="tagline"><span class="pill">Beginner → Intermediate</span><span class="pill">Hands-on Bash labs</span><span class="pill">v1.2.0 · readable edition</span><span class="pill">Offline simulator</span></div><div class="toolbar"><button aria-pressed="false" id="theme">Light / dark</button><button aria-pressed="false" id="font">Text size</button><button aria-pressed="false" id="motion">Reduce motion</button><button id="print">Print</button></div></div><div class="header-visual"><div class="eyebrow">EXAMPLE ONLY / PROCESS CONTROL</div><div class="line">$ ps -p 4242</div><div class="line">4242   sleep 300</div><div class="line">$ kill -TERM 4242</div><div class="line">$ ps -p 4242</div><div class="line" style="color:#7dd3fc"># verify: process exited</div></div></div></header><nav aria-label="Section navigation"><div class="nav-inner"><a href="#objectives">Start here</a><a href="#processes">Processes</a><a href="#signals">Signals</a><a href="#find">Find a process</a><a href="#commands">kill syntax</a><a href="#compare">pkill / killall</a><a href="#workflow">Safe shutdown</a><a href="#services">Services &amp; jobs</a><a href="#troubleshoot">Troubleshooting</a><a href="#lab">Practice labs</a><a href="#sim">Simulator</a><a href="#cheat">Cheat sheet</a><a href="#quiz">Quiz</a><a href="#refs">References</a></div></nav><main><div class="progress-box"><strong id="progressText">0 sections complete</strong><div class="track"><div class="fill" id="progressFill"></div></div><button id="resume">Resume</button></div><section id="objectives"><div class="section-label">LINUX / 01</div><h2>What you will learn</h2><div class="start-here"><div class="kicker">START HERE · 3 learning paths</div><div class="path-grid"><a href="#processes"><b>01 / Learn the basics</b><small>What is a process? What is a signal?</small></a><a href="#find"><b>02 / Try a real command</b><small>Create and inspect your own sleep process.</small></a><a href="#sim"><b>03 / Practice in the browser</b><small>No VM needed; nothing runs on your computer.</small></a></div><p><strong>Before real practice:</strong> use a disposable Linux VM, a normal user, and Bash. Run commands one block at a time. Sample PIDs are illustrations, not targets.</p></div><p class="simple">Start with the fundamentals, then develop the judgment needed to stop processes safely in real Linux environments.</p><div class="grid two"><div class="card"><h3>01 / Understand processes</h3><p>Explain PID, PPID, process states and the difference between a program and a running process.</p></div><div class="card"><h3>02 / Master signals</h3><p>Use TERM, KILL, INT, STOP, CONT and HUP; understand when they are appropriate.</p></div><div class="card"><h3>03 / Select a target</h3><p>Find processes using ps, top, pgrep and identify exactly what you intend to signal.</p></div><div class="card"><h3>04 / Operate safely</h3><p>Practice kill, pkill, killall, job control and service management without touching critical workloads.</p></div></div><div class="success"><strong>Core principle:</strong> identify → inspect → gracefully stop → verify → escalate only if justified.</div><label class="completion"><input data-complete="objectives" type="checkbox"/> Mark section complete</label></section><section id="processes"><div class="section-label">LINUX / 02</div><h2>1. Processes, PIDs and states</h2><div class="takeaway"><strong>A process is a program in action.</strong><p>Opening two terminals creates separate processes, each with its own PID. A process can be idle without being broken.</p></div><p class="simple">A program is a set of instructions, commonly stored in an executable file. A process is a running instance of that program, managed by the Linux kernel.</p><div class="grid two"><div class="card"><h3>PID — Process ID</h3><p>A number Linux uses to identify a process within its PID namespace (its view of process IDs). Linux may reuse it after a process exits.</p></div><div class="card"><h3>PPID — Parent process ID</h3><p>Identifies the process that created or currently parents this process. A parent may have multiple children.</p></div><div class="card"><h3>PGID — Process group ID</h3><p>A group of related processes, such as a shell pipeline. A signal can target the entire group.</p></div><div class="card"><h3>Service vs process</h3><p>A service is a managed workload. It may contain many processes and be restarted by a supervisor.</p></div></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · read-only</strong><button class="copy" type="button">Copy</button></div><pre><code>ps -eo pid,ppid,pgid,user,stat,comm --sort=pid | head -n 15</code></pre></div><div class="state-view"><div class="state-box"><strong>R</strong>Running / runnable</div><div class="state-box"><strong>S</strong>Interruptible sleep</div><div class="state-box"><strong>D</strong>Uninterruptible sleep</div><div class="state-box"><strong>T</strong>Stopped</div><div class="state-box"><strong>Z</strong>Zombie (already exited)</div><div class="state-box"><strong>t</strong>Tracing stop</div></div><p>A sleeping process is not necessarily faulty. A <code>STAT</code> value such as <code>Sl</code> includes extra flags; its first character identifies the main state.</p><label class="completion"><input data-complete="processes" type="checkbox"/> Mark section complete</label></section><section id="signals"><div class="section-label">LINUX / 03</div><h2>2. What does kill actually do?</h2><div class="takeaway"><strong>kill is a messenger, not just a stop button.</strong><p>A signal asks Linux to notify a process. Some signals request shutdown; others pause or resume it.</p></div><div class="signal-quick"><div><code>TERM</code><b>Request shutdown</b><small>First choice for an ordinary process.</small></div><div><code>STOP / CONT</code><b>Pause / resume</b><small>Process stays in memory.</small></div><div><code>KILL</code><b>Force termination</b><small>Last resort; no application cleanup.</small></div></div><p class="simple">Despite its name, kill sends a signal. A signal is a notification to a process or process group, not necessarily a request to terminate.</p><div class="signal-flow"><div class="signal-node">Shell / kill<br/><small>kill -TERM 4242</small></div><div class="signal-arrow"></div><div class="signal-node">Linux kernel<br/><small>checks target &amp; permission</small></div><div class="signal-arrow"></div><div class="signal-node">Target PID 4242<br/><small>signal disposition</small></div></div><div class="success">Think of SIGTERM as a request to close a shop properly; SIGKILL is an emergency shutdown that gives the application no chance to clean up.</div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · list signals and implementations</strong><button class="copy" type="button">Copy</button></div><pre><code>kill -l
+type -a kill</code></pre></div><p>Most shells provide a built-in <code>kill</code>; external implementations also exist. Options can differ. Signal names are clearer than numbers, which can vary across architectures.</p><div class="compare"><table class="table-tight"><thead><tr><th scope="col">Signal</th><th scope="col">Common Linux number¹</th><th scope="col">Meaning / usual default</th><th scope="col">Catchable?</th></tr></thead><tbody><tr><td>SIGTERM</td><td>15</td><td>Terminate; app may clean up, defer or ignore</td><td>Yes</td></tr><tr><td>SIGKILL</td><td>9</td><td>Force termination; no user-space cleanup handler</td><td>No</td></tr><tr><td>SIGINT</td><td>2</td><td>Interrupt, commonly Ctrl+C</td><td>Yes</td></tr><tr><td>SIGHUP</td><td>1</td><td>Default termination; some daemons reload configuration</td><td>Yes</td></tr><tr><td>SIGSTOP</td><td>19</td><td>Stop execution when the kernel can deliver the signal</td><td>No</td></tr><tr><td>SIGCONT</td><td>18</td><td>Resume a stopped process</td><td>Yes; resume effect still occurs</td></tr><tr><td>SIGTSTP</td><td>20</td><td>Terminal stop, commonly Ctrl+Z</td><td>Yes</td></tr><tr><td>SIGQUIT</td><td>3</td><td>Terminate; core dump if enabled</td><td>Yes</td></tr><tr><td>SIGUSR1 / SIGUSR2</td><td>10 / 12</td><td>Application-defined behavior; default termination</td><td>Yes</td></tr><tr><td>SIGCHLD</td><td>17</td><td>Child stopped, continued or exited; default ignore</td><td>Yes</td></tr><tr><td>SIGABRT</td><td>6</td><td>Abnormal termination; core dump subject to policy</td><td>Yes</td></tr><tr><td>SIGPIPE</td><td>13</td><td>Write to pipe with no readers; default termination</td><td>Yes</td></tr><tr><td>0 (not delivered)</td><td>0</td><td>Check existence and permission, without sending a signal</td><td>N/A</td></tr></tbody></table></div><p class="simple">¹ Numbers shown for common x86-64 Linux; use <code>kill -l</code> locally. SIGKILL and SIGSTOP cannot be caught, blocked or ignored. Standard signals may coalesce rather than queue multiple identical deliveries.</p><details class="advanced"><summary>Signal delivery: sent is not the same as handled</summary><div class="grid three"><div class="card"><h3>Disposition</h3><p>The action chosen for a signal: default, ignore, or run a handler (where allowed).</p></div><div class="card"><h3>Blocked</h3><p>A thread can temporarily mask most signals. A blocked signal normally remains pending until it is unblocked.</p></div><div class="card"><h3>Pending</h3><p>A signal has been generated but not yet delivered. Standard signals of the same type may merge into one pending instance.</p></div></div><div class="warning"><strong>Stopped process:</strong> TERM, INT and HUP with default termination actions generally remain pending while a process is stopped. CONT resumes it so pending signals can be handled; KILL can terminate it without normal resumption. Ignored signals may be discarded instead. This is a simplified model; tracing and special kernel states have additional rules.</div><p>SIGCHLD notifies the parent of child state changes; collecting exit status with wait is called reaping. Default ignore for SIGCHLD does not by itself mean automatic reaping; explicitly ignoring SIGCHLD or using SA_NOCLDWAIT has different semantics.</p></details><label class="completion"><input data-complete="signals" type="checkbox"/> Mark section complete</label></section><section id="find"><div class="section-label">LINUX / 04</div><h2>3. Find and verify the target</h2><div class="takeaway"><strong>First create something safe to inspect.</strong><p>The exercise below uses your own sleep process for every step, from discovery to cleanup.</p></div><p class="simple">Learn process discovery through a complete lifecycle, rather than running unrelated commands. Create a harmless process first so there is a known target to inspect.</p><div class="warning"><strong>Lab setup:</strong> use a disposable Linux VM and a normal user in interactive Bash, without sudo or <code>set -e</code>. Run one block at a time in the same terminal. The test process lasts 600 seconds (10 minutes). If it expires or a check fails, stop and start a new lab; never signal an old PID. Do not overwrite <code>lab_pid</code> while an earlier lab child is still running.</div><div class="grid three" style="margin:16px 0"><div class="card"><h3>01 → Create &amp; capture</h3><p>Start a controlled child and save its PID.</p></div><div class="card"><h3>02 → Discover &amp; inspect</h3><p>Explore the process table, search and monitor.</p></div><div class="card"><h3>03 → Act &amp; verify</h3><p>Terminate only your child, collect status and confirm cleanup.</p></div></div><div class="lesson-step" id="discover-01"><h3><span class="step-num">01</span><span>Create a test process</span></h3><p>Start a harmless background process. <code>sleep 600</code> waits for 600 seconds, <code>&amp;</code> runs it in the background, and <code>$!</code> expands to the PID of the most recent background job. Save it immediately in <code>lab_pid</code>.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB · start your own child</strong><button class="copy" type="button">Copy</button></div><pre><code>sleep 600 &amp;
+lab_pid=$!
+printf "Lab process PID: %s\n" "$lab_pid"</code></pre></div><p class="simple">Illustrative output (your PID will differ):</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>EXAMPLE · not a command</strong></div><pre><code>[1] 4521
+Lab process PID: 4521</code></pre></div><p>The bracketed number is the Bash job number, not the PID. The actual PID is 4521 in this example.</p></div><div class="lesson-step" id="discover-02"><h3><span class="step-num">02</span><span>List all processes</span></h3><p><code>ps -ef</code> shows a snapshot of all visible processes: owner, PID, PPID, start time, terminal, CPU time and command. It does not continuously refresh.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · read-only</strong><button class="copy" type="button">Copy</button></div><pre><code>ps -ef</code></pre></div><p class="simple">Find the row containing your PID. Many unrelated processes may also appear.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>EXAMPLE · excerpt</strong></div><pre><code>UID       PID  PPID  C STIME TTY      TIME     CMD
+student  4521  4200  0 10:30 pts/0    00:00:00 sleep 600</code></pre></div><div class="read-result"><b>Look for:</b> your PID in the second column; the last column is the command. The C column is an integer CPU-utilization indicator, not CPU time.</div></div><div class="lesson-step" id="discover-03"><h3><span class="step-num">03</span><span>Sort processes by CPU usage</span></h3><p>Select useful columns and sort the snapshot by descending CPU usage.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · read-only</strong><button class="copy" type="button">Copy</button></div><pre><code>ps -eo pid,ppid,user,stat,%cpu,%mem,comm --sort=-%cpu | head -n 12</code></pre></div><div class="compare"><table class="table-tight"><thead><tr><th>Field / option</th><th>Meaning</th></tr></thead><tbody><tr><td><code>-e</code> / <code>-o</code></td><td>All visible processes / custom output fields</td></tr><tr><td><code>pid</code> / <code>ppid</code></td><td>Process ID / parent process ID</td></tr><tr><td><code>user</code></td><td>Effective username</td></tr><tr><td><code>stat</code></td><td>Process state and flags; S usually means sleeping</td></tr><tr><td><code>%cpu</code></td><td>CPU time as a percentage of elapsed process lifetime (not instant usage)</td></tr><tr><td><code>%mem</code></td><td>Resident memory as a percentage of physical memory</td></tr><tr><td><code>comm</code></td><td>Command name, not its full argument list</td></tr><tr><td><code>--sort=-%cpu</code></td><td>Descending CPU usage</td></tr><tr><td><code>| head -n 12</code></td><td>Pipe output to head: one header plus up to 11 processes</td></tr></tbody></table></div><p class="simple">Your sleep process uses almost no CPU and may not appear among the first 11 entries. That is normal.</p><div class="read-result"><b>Read the result:</b> the first row is the column header. The following rows are sorted by lifetime CPU usage, highest first.</div></div><div class="lesson-step" id="discover-04"><h3><span class="step-num">04</span><span>Find sleep processes by name</span></h3><p><code>-a</code> displays PID and full command line; <code>-x</code> matches the exact process name.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · read-only</strong><button class="copy" type="button">Copy</button></div><pre><code>pgrep -a -x sleep</code></pre></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>EXAMPLE · matching row</strong></div><pre><code>4521 sleep 600</code></pre></div><div class="warning">Other users or services may also run sleep. Multiple matches are normal. Do not terminate all matches. If there is no match, check whether your lab process has started or expired. <code>pgrep -af</code> matches a regular expression against the full command line; it can be broader than expected.</div><div class="read-result"><b>Remember:</b> this finds every visible exact name match, not necessarily your child. Use the captured PID in the next step.</div></div><div class="lesson-step" id="discover-05"><h3><span class="step-num">05</span><span>Inspect your specific process</span></h3><p>Use the saved PID rather than copying a number from the example or choosing an arbitrary match.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · read-only</strong><button class="copy" type="button">Copy</button></div><pre><code>ps -p "$lab_pid" -o pid,ppid,user,stat,%cpu,%mem,args</code></pre></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>EXAMPLE · actual fields vary</strong></div><pre><code>  PID  PPID USER     STAT %CPU %MEM COMMAND
+ 4521  4200 student  S     0.0  0.0 sleep 600</code></pre></div><p>Confirm the owner, parent and arguments. If Bash has not yet started sleep, repeat the inspection. For a more detailed identity check:</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · process identity</strong><button class="copy" type="button">Copy</button></div><pre><code>ps -p "$lab_pid" -o pid,ppid,pgid,sid,user,lstart,stat,args</code></pre></div><p>Check start time, parent, group, session, state and arguments. PIDs can be reused between inspection and signaling; managed service APIs or pidfd-aware tooling can reduce this race.</p></div><div class="lesson-step" id="discover-06"><h3><span class="step-num">06</span><span>Monitor in real time</span></h3><p><code>top</code> refreshes the process display and system resource statistics. Press <kbd>q</kbd> to quit and return to the same Bash terminal.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · read-only</strong><button class="copy" type="button">Copy</button></div><pre><code>top</code></pre></div><p>To focus only on your lab child, run the following after exiting the general view. Press <kbd>q</kbd> again before proceeding.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · monitor target</strong><button class="copy" type="button">Copy</button></div><pre><code>top -p "$lab_pid"</code></pre></div><p class="simple">The CPU percentage in top is normally based on the sampling interval, unlike the lifetime average shown by ps. Sleep is normally in state S and consumes little CPU.</p><div class="read-result"><b>In top:</b> press <kbd>P</kbd> to sort by CPU, <kbd>M</kbd> to sort by memory, and <kbd>q</kbd> to quit. Do not use the interactive kill key for this exercise.</div><div class="sample"><span class="kicker">ILLUSTRATIVE TOP ROW · NOT A COMMAND</span><pre><code> PID USER     S  %CPU %MEM COMMAND
+4521 student  S   0.0  0.0 sleep</code></pre></div></div><div class="lesson-step" id="discover-07"><h3><span class="step-num">07</span><span>Terminate your own lab process</span></h3><p>Before sending TERM, confirm the target is still your running background job and the arguments match <code>sleep 600</code>. Do not continue if either check fails.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · read-only</strong><button class="copy" type="button">Copy</button></div><pre><code>jobs -l
+ps -p "$lab_pid" -o pid,ppid,user,lstart,stat,args</code></pre></div><p>Send SIGTERM only after verification. The guard below checks that the saved PID still appears among running jobs in this Bash session. This reduces accidental targeting, but is not an atomic PID identity guarantee.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB · state change, own child only</strong><button class="copy" type="button">Copy</button></div><pre><code>if jobs -pr | grep -Fxq -- "$lab_pid"; then
+  kill -TERM "$lab_pid"
+else
+  echo "Lab child is not a running job; do not signal it."
+fi</code></pre></div><p>A successful kill command confirms signal submission, not completed termination.</p></div><div class="lesson-step" id="discover-08"><h3><span class="step-num">08</span><span>Wait, verify and clean up</span></h3><p>After successfully sending TERM, wait for the original child to terminate. Bash <code>wait -f</code> waits for termination even with job control enabled. On older Bash without <code>-f</code>, use <code>wait "$lab_pid"</code> after confirming the process is not stopped.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB · collect exit status and verify</strong><button class="copy" type="button">Copy</button></div><pre><code>wait -f "$lab_pid"
+lab_status=$?
+printf "Exit status: %s\n" "$lab_status"
+ps -p "$lab_pid" -o pid,stat,args</code></pre></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>EXAMPLE · SIGTERM exit</strong></div><pre><code>Exit status: 143
+  PID STAT COMMAND</code></pre></div><p>For sleep terminated by SIGTERM, Bash normally reports 143 (128 + 15). The ps output should contain only its header, unless the PID has already been reused. If the child completed naturally, wait may return 0 instead. If the signal failed, inspect first; do not blindly wait or retry a stale PID. If you abandon the exercise, use the same identity checks and TERM cleanup for your own still-running child.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB · clear saved values after cleanup</strong><button class="copy" type="button">Copy</button></div><pre><code>unset lab_pid lab_status</code></pre></div><div class="success"><strong>Learning outcome:</strong> Create → Capture → Discover → Analyze → Identify → Monitor → Terminate → Verify → Cleanup. You have observed the complete lifecycle of a controlled Linux process.</div></div><details class="advanced"><summary>Other process discovery tools</summary><p>These optional commands are best tried while your test child is running (before step 7). They may show other processes too.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · optional tools</strong><button class="copy" type="button">Copy</button></div><pre><code>pidof sleep
+pstree -p
+ps -p "$lab_pid" -o pid,ppid,pgid,sid,user,lstart,stat,args</code></pre></div><p><code>pidof</code> lists PIDs for named programs; <code>pstree -p</code> displays process relationships and PIDs. Both can return many targets; availability depends on installed packages. Neither establishes that a target is safe to terminate.</p></details><label class="completion"><input data-complete="find" type="checkbox"/> Mark section complete</label></section><section id="commands"><div class="section-label">LINUX / 05</div><h2>4. The kill command — syntax and examples</h2><div class="takeaway"><strong>Use a verified PID and a named signal.</strong><p>Start with TERM for a normal shutdown. Use KILL only when justified; check the result independently.</p></div><div class="syntax"><div><code>kill</code><small>Command: send a signal</small></div><div><code>-TERM</code><small>Which signal to send</small></div><div><code>4242</code><small>Example target PID (not real)</small></div></div><p class="simple">The syntax is kill [signal] PID. Examples below use fictitious PIDs unless a lab creates them. Do not run them against arbitrary processes.</p><div class="compare"><table class="table-tight"><thead><tr><th scope="col">Command</th><th scope="col">What it does</th><th scope="col">Risk</th></tr></thead><tbody><tr><td><code>kill -l</code></td><td>List supported signals</td><td>Observe</td></tr><tr><td><code>kill -0 4242</code></td><td>Existence/permission check; does not prove health</td><td>Observe</td></tr><tr><td><code>kill 4242</code></td><td>Sends SIGTERM by default</td><td>State change</td></tr><tr><td><code>kill -TERM 4242</code></td><td>Explicit graceful termination request</td><td>State change</td></tr><tr><td><code>kill -s SIGTERM 4242</code></td><td>Equivalent named-signal form</td><td>State change</td></tr><tr><td><code>kill -15 4242</code></td><td>Numeric TERM on common Linux</td><td>State change</td></tr><tr><td><code>kill -STOP 4242</code></td><td>Pause a process</td><td>State change</td></tr><tr><td><code>kill -CONT 4242</code></td><td>Resume a paused process</td><td>State change</td></tr><tr><td><code>kill -HUP 4242</code></td><td>Send HUP; reload only if documented</td><td>State change</td></tr><tr><td><code>kill -KILL 4242</code></td><td>Force termination, last resort</td><td>High risk</td></tr><tr><td><code>kill -TERM 4242 4243</code></td><td>Signal multiple verified PIDs</td><td>Multiple targets</td></tr></tbody></table></div><div class="warning"><strong>No output is not proof of termination.</strong> A successful kill means the signal request succeeded. Re-check the process or service and its logs.</div><details class="advanced"><summary>Process groups (advanced)</summary><p>Positive PIDs target one process; a negative PID operand targets a process group (except −1, which is a broad special target). PID operand 0 targets the caller’s process group. Signal 0 is different from PID 0. Group signals can stop the shell, pipelines and related workloads.</p><div class="danger">Avoid broad targets such as PID 0, PID −1 or negative group operands unless you have deliberately validated the scope. Never experiment with PID 1, SSH daemons, databases or system processes.</div></details><details class="advanced"><summary>Who is allowed to send signals?</summary><div class="compare"><table><thead><tr><th>Situation</th><th>Linux rule</th></tr></thead><tbody><tr><td>Your own process</td><td>Usually permitted when sender real/effective UID matches target real/saved-set UID.</td></tr><tr><td>Another user’s process</td><td>Generally denied without suitable credentials or CAP_KILL in the target’s user namespace.</td></tr><tr><td>SIGCONT</td><td>Being in the same session is sufficient for the ordinary permission check.</td></tr><tr><td>PID 1 / namespace init</td><td>Special kernel restrictions apply; never use as a practice target.</td></tr></tbody></table></div><p>Security policy and namespace restrictions can impose additional checks. A zero exit status from kill indicates successful signal request, not application exit. For multiple targets, inspect results individually.</p></details><label class="completion"><input data-complete="commands" type="checkbox"/> Mark section complete</label></section><section id="compare"><div class="section-label">LINUX / 06</div><h2>5. kill vs pkill vs killall</h2><div class="takeaway"><strong>The difference is how you select the target.</strong><p>kill uses a PID; pkill searches by a pattern; killall selects matching names. Preview name matches before acting.</p></div><p class="simple">Choose the command with the narrowest possible scope. Name-based matching can affect multiple processes.</p><div class="compare"><table class="table-tight"><thead><tr><th scope="col">Tool</th><th scope="col">Target</th><th scope="col">Typical use</th></tr></thead><tbody><tr><td><code>kill</code></td><td>One or more known PIDs</td><td>Most precise manual operation</td></tr><tr><td><code>pgrep</code></td><td>Process name or other matching criteria</td><td>Preview PIDs; does not signal</td></tr><tr><td><code>pkill</code></td><td>Regex name / command line, filters</td><td>Signal matching processes</td></tr><tr><td><code>killall</code></td><td>Linux process name(s)</td><td>Signal all matching names; use interactive confirmation</td></tr></tbody></table></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · preview all matching sleep processes</strong><button class="copy" type="button">Copy</button></div><pre><code>pgrep -a -u "$(id -u)" -x sleep</code></pre></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>STATE CHANGE · demonstration only; use an isolated lab</strong><button class="copy" type="button">Copy</button></div><pre><code>pkill -TERM -u "$(id -u)" -x sleep</code></pre></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>STATE CHANGE · asks before each matching process</strong><button class="copy" type="button">Copy</button></div><pre><code>killall -i -s TERM -u "$(id -un)" sleep</code></pre></div><p><code>-x</code> in pgrep/pkill matches the entire selected name or command line. <code>-f</code> changes matching to the entire command line and may match unexpected processes. Default name matching on Linux is commonly limited to 15 characters. <code>killall</code> is from psmisc on many Linux distributions; its behavior differs on other Unix systems.</p><div class="danger">Never run broad patterns like <code>pkill -f java</code> on shared or production hosts without an approved, verified target list. A matching JVM might host an unrelated application. Prefer the service manager or specific PID.</div><label class="completion"><input data-complete="compare" type="checkbox"/> Mark section complete</label></section><section id="workflow"><div class="section-label">LINUX / 07</div><h2>6. Graceful shutdown vs force kill</h2><div class="takeaway"><strong>A successful command is not the same as a successful shutdown.</strong><p>First understand the impact, then request a stop, check the outcome and recover if needed.</p></div><p class="simple">A safe operational decision is about workload impact, not just syntax.</p><div class="flow"><div class="flow-step"><span>1</span><strong>Inspect</strong><br/>PID, owner, workload, logs</div><div class="flow-step"><span>2</span><strong>Coordinate</strong><br/>Approval, dependencies, backup / recovery</div><div class="flow-step"><span>3</span><strong>Request</strong><br/>Use service stop or SIGTERM</div><div class="flow-step"><span>4</span><strong>Verify</strong><br/>Wait documented grace period; inspect again</div><div class="flow-step"><span>5</span><strong>Escalate</strong><br/>KILL only if necessary and approved</div><div class="flow-step"><span>6</span><strong>Recover</strong><br/>Check data integrity, health and alerts</div></div><div class="grid two"><div class="card"><h3>SIGTERM / cooperative</h3><p>The app can finish work, close connections, flush buffers and exit if it implements shutdown handling.</p></div><div class="card"><h3>SIGKILL / forced</h3><p>The kernel ends execution when possible. The app cannot run cleanup; in-flight work and app-level state may be lost.</p></div></div><div class="warning">The kernel still releases normal process resources on exit. That does not guarantee application-level consistency, transaction completion or a clean shutdown. SIGKILL may not finish immediately if a task is stuck in uninterruptible kernel sleep.</div><label class="completion"><input data-complete="workflow" type="checkbox"/> Mark section complete</label></section><section id="services"><div class="section-label">LINUX / 08</div><h2>7. Service management, job control and timeouts</h2><div class="takeaway"><strong>Choose the tool that owns the workload.</strong><p>Use Bash jobs for your shell children and the service manager for managed services. Do not treat a service as just one PID.</p></div><p class="simple">Different process owners require different control mechanisms.</p><h3>Systemd-managed services</h3><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · replace example.service with a verified service</strong><button class="copy" type="button">Copy</button></div><pre><code>systemctl status example.service
+systemctl show example.service -p MainPID -p Restart -p ActiveState
+journalctl -u example.service -n 50 --no-pager</code></pre></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>STATE CHANGE · approved example only</strong><button class="copy" type="button">Copy</button></div><pre><code>sudo systemctl stop example.service
+systemctl is-active example.service</code></pre></div><p>Stopping through systemd applies configured shutdown behavior to the service. Killing only its main process may trigger automatic restart or leave related processes. Use <code>systemctl reload</code> only when the service supports it. For containers and Kubernetes use the platform lifecycle controls rather than killing arbitrary host PIDs.</p><h3>Shell job control (interactive Bash)</h3><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB · run in a fresh interactive Bash; use actual job number</strong><button class="copy" type="button">Copy</button></div><pre><code>sleep 120 &amp;
+jobs -l</code></pre></div><p><strong>Now identify the job number</strong> in brackets in <code>jobs -l</code>. In a fresh shell it is usually 1; substitute your actual number in the following examples. Run one command at a time.</p><div class="job-steps"><div><code>fg %1</code><p>Bring the verified lab job to the foreground.</p></div><div><kbd>Ctrl</kbd> + <kbd>Z</kbd><p>Normally sends SIGTSTP to stop the foreground job. Check <code>jobs -l</code>.</p></div><div><code>bg %1</code><p>Resume it in the background; check <code>jobs -l</code> again.</p></div><div><code>fg %1</code> then <kbd>Ctrl</kbd> + <kbd>C</kbd><p>Interrupt your foreground sleep job. Verify with <code>jobs -l</code>; no lab job should remain.</p></div></div><p class="simple">Job numbers such as <code>%1</code> are local to the current Bash shell; they are not PIDs. If the job finishes on its own, do not reuse its old job number.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB · GNU timeout</strong><button class="copy" type="button">Copy</button></div><pre><code>timeout 5s sleep 60
+printf "exit=%s\n" "$?"</code></pre></div><p class="simple">Example output (your PID and details will differ):</p><div class="terminal"><pre><code>exit=124</code></pre></div><p>GNU <code>timeout</code> sends TERM by default after the interval; exit 124 indicates a timeout in the usual case. <code>timeout -k 2s 5s sleep 60</code> adds KILL escalation after a further 2 seconds if required. These examples act only on their own child workload.</p><details class="advanced"><summary>Service shutdown policy (systemd)</summary><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · inspect configured stop behavior</strong><button class="copy" type="button">Copy</button></div><pre><code>systemctl show example.service -p MainPID -p KillMode -p KillSignal -p TimeoutStopUSec -p SendSIGKILL -p FinalKillSignal
+systemctl cat example.service</code></pre></div><div class="compare"><table><thead><tr><th>Setting</th><th>Meaning</th></tr></thead><tbody><tr><td>KillMode=control-group</td><td>Default: remaining processes in the unit cgroup are targeted on stop.</td></tr><tr><td>KillMode=mixed</td><td>Initial termination signal to main process; final kill signal to remaining cgroup processes when escalation applies.</td></tr><tr><td>KillSignal</td><td>Initial stop signal, normally TERM.</td></tr><tr><td>TimeoutStopSec</td><td>Controls stop timeouts; service-specific extensions and stop commands may affect total duration.</td></tr><tr><td>SendSIGKILL / FinalKillSignal</td><td>Control final escalation, normally KILL, if applicable.</td></tr></tbody></table></div><p><code>systemctl kill --signal=SIGTERM example.service</code> sends a signal to selected unit processes; it is not equivalent to <code>systemctl stop</code> and may trigger restart. The default selection is all unit processes; selection flags vary by version (check local <code>systemctl --help</code>). Use only with approved scope. Do not copy against a live service for practice.</p></details><details class="advanced"><summary>Stop a shell job by its job number</summary><p>In interactive Bash, inspect <code>jobs -l</code>, then use <code>kill -TERM %1</code> only if job 1 is the intended lab job. This can target a job’s process group. If the job is stopped, TERM may stay pending until it resumes. Bash job identifiers are not global PIDs.</p></details><label class="completion"><input data-complete="services" type="checkbox"/> Mark section complete</label></section><section id="troubleshoot"><div class="section-label">LINUX / 09</div><h2>8. Why a process may not disappear</h2><div class="takeaway"><strong>Still visible does not always mean still running.</strong><p>Read STAT and check logs before retrying a signal. A zombie has exited; a D-state process is waiting in the kernel.</p></div><p class="simple">Investigate before escalating. A process that remains visible is not necessarily still executing.</p><div class="compare"><table class="table-tight"><thead><tr><th scope="col">Symptom</th><th scope="col">Likely explanation</th><th scope="col">What to do</th></tr></thead><tbody><tr><td>No such process</td><td>PID exited, wrong PID or namespace</td><td>Refresh the process list; do not reuse stale PIDs.</td></tr><tr><td>Operation not permitted</td><td>Different owner or missing privileges</td><td>Verify ownership and approved authorization; do not blindly sudo.</td></tr><tr><td>Still running after TERM</td><td>Handler defers, ignores or blocks signal</td><td>Check logs and documented timeout; escalate only if justified.</td></tr><tr><td>STAT D</td><td>Uninterruptible kernel wait, often I/O</td><td>Inspect storage, NFS, kernel logs; KILL may remain pending.</td></tr><tr><td>STAT Z</td><td>Exited child waiting for parent to reap</td><td>Inspect parent; fix/restart parent only via approved procedure.</td></tr><tr><td>New PID appears</td><td>Supervisor or orchestrator restarted it</td><td>Inspect service policy; use its lifecycle controls.</td></tr><tr><td>Stopped T</td><td>Suspended by job control or signal</td><td>Resume with CONT if appropriate; verify state.</td></tr></tbody></table></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · example PID, permissions permitting</strong><button class="copy" type="button">Copy</button></div><pre><code>ps -p 4242 -o pid,ppid,user,stat,wchan:32,lstart,args
+cat /proc/4242/status</code></pre></div><p>On Linux, fields such as SigPnd, ShdPnd, SigBlk, SigIgn and SigCgt in /proc/PID/status describe signal masks. They are hexadecimal bitmasks, not a list of signal numbers. A zombie cannot be killed again; its parent (or a reaper) must collect its exit status.</p><details class="advanced"><summary>Was the process killed by the OOM killer?</summary><p>OOM means out of memory. Linux may kill a process to reclaim memory; a cgroup memory limit can also trigger OOM. Exit status 137 alone cannot distinguish OOM from a manual KILL or an orchestrator escalation.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>OBSERVE · logs, access permitting</strong><button class="copy" type="button">Copy</button></div><pre><code>journalctl -k -b --no-pager | grep -Ei "out of memory|oom-kill|killed process"
+free -h</code></pre></div><p>Correlate the timestamp, PID, workload and memory pressure. For cgroup v2, inspect <code>memory.events</code> in the verified workload’s cgroup (especially <code>oom_kill</code>); counters are cumulative. Kernel logs may be restricted or rotated. Container platforms may report an OOMKilled reason; verify it alongside metrics.</p></details><details class="advanced"><summary>PID namespaces and containers</summary><p>A process can have different PIDs on the host and inside a container. Check which namespace you are inspecting; <code>NSpid</code> in <code>/proc/PID/status</code> may show IDs across visible nested namespaces. Container PID 1 has special signal behavior and must correctly handle shutdown and reap children. Prefer runtime or orchestration controls such as an approved container stop or workload rollout.</p></details><label class="completion"><input data-complete="troubleshoot" type="checkbox"/> Mark section complete</label></section><section id="lab"><div class="section-label">LINUX / 10</div><h2>9. Hands-on labs — safe practice</h2><div class="takeaway"><strong>Practice on disposable children only.</strong><p>Complete one lab at a time. Each lab creates its own target and ends by collecting its exit status.</p></div><p class="simple">Requirements: disposable Linux VM or isolated local training environment, interactive Bash, normal user, no sudo. Run one block at a time. Every target is a process created in that shell.</p><div class="lesson-step" id="lab-a"><h3>Lab A / Create, identify and gracefully terminate</h3><p class="lab-goal"><strong>Goal:</strong> Create a sleep process and observe how TERM exits it. Run in the same Bash session. Confirm the exact lab child with <code>jobs -l</code> and <code>ps</code> immediately before signaling; if it has expired or differs, stop.</p><p class="simple">For the full guided discovery exercise, see <a href="#find">section 3: Find and verify the target</a>. Finish its cleanup first. This shorter lab repeats the essential lifecycle with a fresh child.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB · create and inspect</strong><button class="copy" type="button">Copy</button></div><pre><code>sleep 300 &amp;
+lab_pid=$!
+ps -p "$lab_pid" -o pid,ppid,user,stat,args
+kill -0 "$lab_pid"</code></pre></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB · terminate your own sleep</strong><button class="copy" type="button">Copy</button></div><pre><code>kill -TERM "$lab_pid"
+wait -f "$lab_pid"
+printf "exit status: %s\n" "$?"
+ps -p "$lab_pid" -o pid,stat,args</code></pre></div><p>Expected: the sleep process exits, wait commonly returns 143 (128 + 15 in Bash), and ps shows no matching process unless the PID has already been reused. Job termination messages vary by shell.</p><p class="read-result"><strong>Finish:</strong> after the child exits, confirm with <code>jobs -l</code> and <code>ps -p "$lab_pid"</code>. Then clear the variable with <code>unset lab_pid</code>. If the job is still present, inspect it first; do not start another lab over it.</p></div><div class="lesson-step" id="lab-b"><h3>Lab B / Pause and resume</h3><p class="lab-goal"><strong>Goal:</strong> Watch a sleeping process move from S to T and back. Run in the same Bash session. Confirm the exact lab child with <code>jobs -l</code> and <code>ps</code> immediately before signaling; if it has expired or differs, stop.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB B1 · create and identify</strong><button class="copy" type="button">Copy</button></div><pre><code>sleep 300 &amp;
+lab_pid=$!
+ps -p "$lab_pid" -o pid,ppid,user,stat,args</code></pre></div><p>Confirm the command is your own sleep 300; if not yet visible, repeat ps before sending a signal.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB B2 · pause and verify</strong><button class="copy" type="button">Copy</button></div><pre><code>kill -STOP "$lab_pid"
+ps -p "$lab_pid" -o pid,stat,args</code></pre></div><p>Expected: STAT begins with T. If the change is not yet visible, repeat ps before proceeding. Signal delivery and process scheduling are asynchronous.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB B3 · resume and verify</strong><button class="copy" type="button">Copy</button></div><pre><code>kill -CONT "$lab_pid"
+ps -p "$lab_pid" -o pid,stat,args</code></pre></div><p>Confirm STAT no longer begins with T (repeat ps if needed), and verify the process identity before the next block.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB B4 · terminate your resumed child</strong><button class="copy" type="button">Copy</button></div><pre><code>kill -TERM "$lab_pid"
+wait -f "$lab_pid"
+printf "exit status: %s\n" "$?"</code></pre></div><p>Expected: usually S after resumption, then exit 143. On older Bash versions without wait -f, use wait after confirming the job has resumed; see help wait.</p><p class="read-result"><strong>Finish:</strong> after the child exits, confirm with <code>jobs -l</code> and <code>ps -p "$lab_pid"</code>. Then clear the variable with <code>unset lab_pid</code>. If the job is still present, inspect it first; do not start another lab over it.</p></div><div class="lesson-step" id="lab-c"><h3>Lab C / See why TERM may not work</h3><p class="lab-goal"><strong>Goal:</strong> Compare an ignored TERM with a forced KILL. Run in the same Bash session. Confirm the exact lab child with <code>jobs -l</code> and <code>ps</code> immediately before signaling; if it has expired or differs, stop. The worker is bounded to about two minutes, so finish promptly.</p><p>Create a disposable Bash child that ignores TERM. The loop runs for roughly two minutes using one-second sleeps. Do not replace this with a production process.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB · create controlled stubborn process</strong><button class="copy" type="button">Copy</button></div><pre><code>bash -c 'trap "" TERM; echo ready; for ((i=0;i&lt;120;i++)); do sleep 1; done' &amp;
+lab_pid=$!
+# Wait until ready is printed before continuing.
+ps -p "$lab_pid" -o pid,stat,args</code></pre></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB · last-resort demonstration</strong><button class="copy" type="button">Copy</button></div><pre><code>kill -TERM "$lab_pid"
+sleep 2
+ps -p "$lab_pid" -o pid,stat,args</code></pre></div><div class="warning"><strong>Check before escalating:</strong> verify that the Bash lab child survived and still matches the PID and command. If it exited or the PID is no longer your child, do not send KILL.</div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB C3 · force stop only the verified lab child</strong><button class="copy" type="button">Copy</button></div><pre><code>kill -KILL "$lab_pid"
+wait -f "$lab_pid"
+printf "exit status: %s\n" "$?"</code></pre></div><p>Expected: the Bash child survives TERM, then exits after KILL; Bash wait commonly reports 137. Its current short-lived sleep child may briefly remain and then exit. Never assume 137 by itself proves an OOM kill.</p><div class="warning">If a command fails or the test process exits unexpectedly, stop and inspect. Do not blindly reuse the PID variable. Run labs in a fresh shell without <code>set -e</code> because expected signal-related wait statuses are nonzero.</div><p class="read-result"><strong>Finish:</strong> after the child exits, confirm with <code>jobs -l</code> and <code>ps -p "$lab_pid"</code>. Then clear the variable with <code>unset lab_pid</code>. If the job is still present, inspect it first; do not start another lab over it.</p></div><div class="lesson-step" id="lab-d"><h3>Lab D / Handle TERM with a graceful Bash trap</h3><p class="lab-goal"><strong>Goal:</strong> Watch a TERM handler run cleanup and exit with status 0. Run in the same Bash session. Confirm the exact lab child with <code>jobs -l</code> and <code>ps</code> immediately before signaling; if it has expired or differs, stop. The worker is bounded to about two minutes, so finish promptly.</p><p>This illustrates cooperative shutdown. Run the first block and wait for READY before signaling. The handler prints a cleanup message and deliberately exits successfully. No files or services are modified.</p><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB D1 · start a disposable child</strong><button class="copy" type="button">Copy</button></div><pre><code>bash -c 'trap "echo cleanup; exit 0" TERM; echo READY; for ((i=0;i&lt;120;i++)); do sleep 1; done' &amp;
+lab_pid=$!
+ps -p "$lab_pid" -o pid,ppid,user,stat,args</code></pre></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>LAB D2 · send TERM after READY and identity check</strong><button class="copy" type="button">Copy</button></div><pre><code>kill -TERM "$lab_pid"
+wait -f "$lab_pid"
+printf "exit status: %s\n" "$?"</code></pre></div><p>Expected: cleanup, then exit status 0. Bash may delay a trap while waiting for a foreground command; the short sleep keeps the demonstration bounded. A successful graceful handler may exit 0 instead of 143.</p><div class="warning">Use Bash 5.x with wait -f support for these labs; check <code>help wait</code>. Older versions can use wait after confirming the job is no longer stopped. Do not run the labs with set -e.</div><p class="read-result"><strong>Finish:</strong> after the child exits, confirm with <code>jobs -l</code> and <code>ps -p "$lab_pid"</code>. Then clear the variable with <code>unset lab_pid</code>. If the job is still present, inspect it first; do not start another lab over it.</p></div><label class="completion"><input data-complete="lab" type="checkbox"/> Mark section complete</label></section><section id="sim"><div class="section-label">LINUX / 11</div><h2>10. Interactive signal playground</h2><div class="takeaway"><strong>Practice without touching Linux.</strong><p>The simulator uses invented processes and a small command set. Reset whenever you want to repeat a scenario.</p></div><p class="simple">Browser-only simulation. No command runs on your operating system. Practice against synthetic processes, including an unresponsive worker, a blocked I/O task and a zombie.</p><div class="sim-layout"><div class="card"><h3>Live process table</h3><div class="compare"><table class="sim-table"><thead><tr><th>PID</th><th>Process</th><th>State</th></tr></thead><tbody id="procRows"></tbody></table></div><p class="simple">PID 4102 ignores TERM. PID 4103 has a simulated I/O wait. PID 4104 has already exited but has not been reaped.</p><button id="simReset" type="button">Reset simulation</button></div><div class="terminal"><div class="terminal-bar"><span class="dot"></span><span class="dot yellow"></span><span class="dot green"></span><strong>SIMULATED · student@lab</strong></div><div aria-live="polite" class="sim-output" id="simOutput" role="log"></div><form class="sim-form" id="simForm"><span>$</span><input aria-label="Simulated command" autocomplete="off" id="simInput" placeholder="help" spellcheck="false"/><button class="primary" type="submit">Run</button></form></div></div><div class="quick" id="quick"></div><div class="warning">Try <code>kill -TERM 4101</code>, <code>kill -STOP 4102</code>, <code>kill -CONT 4102</code>, then compare TERM and KILL on 4102. The I/O task and zombie demonstrate why KILL is not a universal fix. Unsupported and broad commands are rejected by this model.</div><div class="card"><h3>Challenge: pending signals</h3><p>Reset, then enter <code>kill -STOP 4101</code>, <code>kill -INT 4101</code>, and <code>ps</code>. Notice that the stopped process remains present with INT pending in the table. Enter <code>kill -CONT 4101</code> to deliver the pending termination. Repeat with HUP or TERM. In this synthetic model D never resolves and zombies are never reaped; real processes can change independently. Simulated exit is immediate for runnable default-action processes; real delivery is asynchronous.</p></div><label class="completion"><input data-complete="sim" type="checkbox"/> Mark section complete</label></section><section id="cheat"><div class="section-label">LINUX / 12</div><h2>11. Quick reference and production checklist</h2><div class="takeaway"><strong>Keep this open when practicing.</strong><p>Use the command patterns as a reminder, not as a substitute for confirming identity and authorization.</p></div><p class="simple">Keep this section open during practice or print it as a command reference.</p><div class="compare"><table class="table-tight"><thead><tr><th scope="col">Need</th><th scope="col">Command pattern</th></tr></thead><tbody><tr><td>Find exact name</td><td><code>pgrep -a -x NAME</code></td></tr><tr><td>Verify identity</td><td><code>ps -p PID -o pid,ppid,user,lstart,stat,args</code></td></tr><tr><td>Check permission/existence</td><td><code>kill -0 PID</code></td></tr><tr><td>Request shutdown</td><td><code>kill -TERM PID</code></td></tr><tr><td>Pause / resume</td><td><code>kill -STOP PID</code> / <code>kill -CONT PID</code></td></tr><tr><td>Force termination</td><td><code>kill -KILL PID</code> (approved last resort)</td></tr><tr><td>Service shutdown</td><td><code>systemctl stop UNIT</code> (authorized)</td></tr><tr><td>Inspect signals</td><td><code>kill -l</code></td></tr></tbody></table></div><h3>Before and after any production change</h3><ul class="lab-checklist"><li>Confirm hostname, environment, PID namespace, owner and exact workload.</li><li>Check service dependencies, redundancy, active requests and maintenance/change approval.</li><li>Capture relevant evidence and confirm the application recovery procedure.</li><li>Prefer managed graceful shutdown, then verify within the documented grace period.</li><li>Escalate only with approval; record actions and timestamps.</li><li>Validate health, data integrity, monitoring, and downstream dependencies after recovery.</li></ul><div class="danger">A terminated process cannot simply be “unkilled.” A restart may restore service but cannot guarantee recovery of lost in-flight data.</div><label class="completion"><input data-complete="cheat" type="checkbox"/> Mark section complete</label></section><section id="quiz"><div class="section-label">LINUX / 13</div><h2>12. Knowledge check</h2><div class="takeaway"><strong>Check understanding, not memorization.</strong><p>Choose the safest or most accurate answer; explanations appear after grading.</p></div><p class="simple">Choose one answer per question, then grade your work. Explanations appear after submission.</p><div class="quiz-question"><strong>1. What does kill send?</strong><label><input name="q0" type="radio" value="0"/> A signal</label><label><input name="q0" type="radio" value="1"/> A file deletion request</label><label><input name="q0" type="radio" value="2"/> A reboot command</label><div aria-live="polite" class="feedback" id="feedback0"></div></div><div class="quiz-question"><strong>2. What is the default signal?</strong><label><input name="q1" type="radio" value="0"/> SIGKILL</label><label><input name="q1" type="radio" value="1"/> SIGTERM</label><label><input name="q1" type="radio" value="2"/> SIGSTOP</label><div aria-live="polite" class="feedback" id="feedback1"></div></div><div class="quiz-question"><strong>3. Which signals cannot be caught?</strong><label><input name="q2" type="radio" value="0"/> TERM and HUP</label><label><input name="q2" type="radio" value="1"/> INT and CONT</label><label><input name="q2" type="radio" value="2"/> KILL and STOP</label><div aria-live="polite" class="feedback" id="feedback2"></div></div><div class="quiz-question"><strong>4. What does kill -0 PID prove?</strong><label><input name="q3" type="radio" value="0"/> App is healthy</label><label><input name="q3" type="radio" value="1"/> Existence/permission check</label><label><input name="q3" type="radio" value="2"/> PID is permanently reserved</label><div aria-live="polite" class="feedback" id="feedback3"></div></div><div class="quiz-question"><strong>5. A process has STAT Z. What should you do?</strong><label><input name="q4" type="radio" value="0"/> Send KILL repeatedly</label><label><input name="q4" type="radio" value="1"/> Inspect the parent/reaping behavior</label><label><input name="q4" type="radio" value="2"/> Use STOP to resume it</label><div aria-live="polite" class="feedback" id="feedback4"></div></div><div class="quiz-question"><strong>6. What is the safest first step for a systemd service?</strong><label><input name="q5" type="radio" value="0"/> Kill every process named java</label><label><input name="q5" type="radio" value="1"/> Inspect service status and use approved service controls</label><label><input name="q5" type="radio" value="2"/> Force kill PID 1</label><div aria-live="polite" class="feedback" id="feedback5"></div></div><div class="quiz-question"><strong>7. Which command previews exact process-name matches?</strong><label><input name="q6" type="radio" value="0"/> pkill -f NAME</label><label><input name="q6" type="radio" value="1"/> pgrep -a -x NAME</label><label><input name="q6" type="radio" value="2"/> killall NAME</label><div aria-live="polite" class="feedback" id="feedback6"></div></div><div class="quiz-question"><strong>8. What is true about a task in D state?</strong><label><input name="q7" type="radio" value="0"/> KILL always removes it instantly</label><label><input name="q7" type="radio" value="1"/> It is already a zombie</label><label><input name="q7" type="radio" value="2"/> KILL may remain pending until the kernel wait ends</label><div aria-live="polite" class="feedback" id="feedback7"></div></div><div class="quiz-question"><strong>9. Does HUP always reload configuration?</strong><label><input name="q8" type="radio" value="0"/> Yes</label><label><input name="q8" type="radio" value="1"/> No, only when the application implements that behavior</label><label><input name="q8" type="radio" value="2"/> Yes, but only as root</label><div aria-live="polite" class="feedback" id="feedback8"></div></div><div class="quiz-question"><strong>10. What does a new PID after killing a service suggest?</strong><label><input name="q9" type="radio" value="0"/> PID is immutable</label><label><input name="q9" type="radio" value="1"/> A supervisor may have restarted it</label><label><input name="q9" type="radio" value="2"/> The kill command always failed</label><div aria-live="polite" class="feedback" id="feedback9"></div></div><div class="toolbar"><button class="primary" id="grade">Grade assessment</button><button id="resetQuiz">Reset answers</button></div><div class="success" id="quizScore" role="status">Score appears here.</div><label class="completion"><input data-complete="quiz" type="checkbox"/> Mark section complete</label></section><section id="refs"><div class="section-label">LINUX / 14</div><h2>13. Trainer notes and references</h2><p class="revision"><strong>Version 1.2.0:</strong> readable layout, guided steps, expandable advanced notes, clearer job-control and lab cleanup instructions. Linux/Bash-specific examples; do not assume every Unix has these options.</p><div class="takeaway"><strong>Know where to look next.</strong><p>The guide targets common Linux tools and Bash. Check the local manual for version-specific options.</p></div><p class="simple">Suggested delivery: 15 minutes concepts, 15 minutes commands, 20 minutes lab and simulator, 10 minutes assessment. Focus on why and when, not memorizing numbers.</p><p>Suggested local reading: <code>man 1 kill</code>, <code>man 2 kill</code>, <code>man 7 signal</code>, <code>man pgrep</code>, <code>man killall</code>, <code>man ps</code>, <code>man systemctl</code>, <code>help kill</code> (Bash).</p><div class="refs"><p>Technical references:</p><ul><li><a href="https://man7.org/linux/man-pages/man1/ps.1.html">procps ps(1)</a> — process fields and sorting</li><li><a href="https://man7.org/linux/man-pages/man1/top.1.html">procps top(1)</a> — interactive process monitoring</li><li><a href="https://man7.org/linux/man-pages/man7/signal.7.html">Linux signal(7)</a></li><li><a href="https://man7.org/linux/man-pages/man2/kill.2.html">Linux kill(2)</a></li><li><a href="https://www.man7.org/linux/man-pages/man1/kill.1.html">External kill(1)</a></li><li><a href="https://www.man7.org/linux/man-pages/man1/pkill.1.html">procps pgrep/pkill(1)</a></li><li><a href="https://man7.org/linux/man-pages/man1/killall.1.html">psmisc killall(1)</a></li><li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemd systemctl documentation</a></li><li><a href="https://www.gnu.org/software/coreutils/manual/html_node/timeout-invocation.html">GNU timeout documentation (also available via man timeout)</a></li></ul></div><p class="simple">Scope: Linux, with Bash and common GNU/procps/psmisc tools. Availability and flags vary by distribution and version. All graphics, styling and interactive behavior are self-contained; reference links require internet access.</p><h3>Additional references / v1.1.x</h3><ul><li><a href="https://man7.org/linux/man-pages/man5/proc_pid_status.5.html">Linux proc_pid_status(5)</a> — signal masks and namespace IDs</li><li><a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html">Linux pid_namespaces(7)</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Job-Control-Builtins.html">GNU Bash job-control builtins</a></li><li><a href="https://www.gnu.org/software/bash/manual/html_node/Bourne-Shell-Builtins.html">GNU Bash trap builtin</a></li><li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.kill.html">systemd.kill(5)</a> and <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html">systemd.service(5)</a></li><li><a href="https://docs.kernel.org/admin-guide/cgroup-v2.html">Linux kernel cgroup v2 memory events</a></li><li><a href="https://man7.org/linux/man-pages/man1/pidof.1.html">pidof(1)</a> and <a href="https://man7.org/linux/man-pages/man1/pstree.1.html">pstree(1)</a></li></ul><p class="simple">Revision v1.1.1: 2026-12-03. Added a complete process discovery exercise with a controlled background sleep, CPU sorting, name and PID lookup, live monitoring, identity checks, termination and cleanup. Retains v1.1.0 signal, service and troubleshooting corrections. Scope is common Linux/Bash tooling; not a certification of compatibility across all distributions, namespaces or systemd versions.</p><label class="completion"><input data-complete="refs" type="checkbox"/> Mark section complete</label></section></main><footer>Linux Process Control · v1.2.0 · Readable training edition<br/>Practice in an isolated environment. Identify → inspect → act → verify.</footer><script>
+const $=id=>document.getElementById(id);const controls=[['theme','light'],['font','large'],['motion','reduced']];
+function load(k,d){try{return JSON.parse(localStorage.getItem('kill-guide-'+k))??d}catch(e){return d}}function save(k,v){try{localStorage.setItem('kill-guide-'+k,JSON.stringify(v))}catch(e){}}
+controls.forEach(([id,cl])=>{const b=$(id);document.body.classList.toggle(cl,load(cl,false));b.setAttribute('aria-pressed',document.body.classList.contains(cl));b.addEventListener('click',()=>{let v=document.body.classList.toggle(cl);b.setAttribute('aria-pressed',v);save(cl,v)})});
+function scrollProgress(){let h=document.documentElement.scrollHeight-innerHeight;$('readingProgress').style.width=(h>0?100*scrollY/h:0)+'%'} addEventListener('scroll',scrollProgress,{passive:true});scrollProgress();
+let checks=[...document.querySelectorAll('[data-complete]')];let completed=load('complete',{});checks.forEach(c=>{c.checked=!!completed[c.dataset.complete];c.addEventListener('change',()=>{completed[c.dataset.complete]=c.checked;save('complete',completed);progress()})});function progress(){let n=checks.filter(c=>c.checked).length;$('progressText').textContent=`${n} / ${checks.length} sections complete`;$('progressFill').style.width=(100*n/checks.length)+'%'}progress();$('resume').onclick=()=>{(checks.find(c=>!c.checked)||checks[0]).closest('section').scrollIntoView()};$('print').onclick=()=>print();
+for(let b of document.querySelectorAll('.copy'))b.addEventListener('click',async()=>{let s=b.closest('.terminal').querySelector('pre').innerText;try{await navigator.clipboard.writeText(s);b.textContent='Copied'}catch(e){let t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();b.textContent=ok?'Copied':'Select text to copy'}setTimeout(()=>b.textContent='Copy',1600)});
+let procs;function resetSim(){procs=[{id:4101,name:'sleep',state:'S'},{id:4102,name:'worker',state:'S',ignores:true},{id:4103,name:'io-task',state:'D'},{id:4104,name:'old-child',state:'Z'}];$('simOutput').textContent='Signal lab online. Synthetic PIDs only. Type help or ps.\n';renderProcs()}function renderProcs(){$('procRows').replaceChildren();for(let p of procs){let r=document.createElement('tr');for(let v of [p.id,p.name,p.state+(p.pending?.length?' · '+p.pending.join('/')+' pending':'')]){let c=document.createElement('td');c.textContent=v;r.append(c)}$('procRows').append(r)}}function log(s){$('simOutput').textContent+=s+'\n';$('simOutput').scrollTop=$('simOutput').scrollHeight}function live(p){return p.state!=='EXIT'}function signal(p,s){
+ if(!p||!live(p))return 'No such process';
+ if(s==='0')return 'Signal 0 check succeeded (simulated); not a health check.';
+ if(p.state==='Z')return 'Signal request accepted; zombie remains until reaped.';
+ if(s==='TERM'&&p.ignores)return 'Signal request accepted; TERM ignored by worker.';
+ const queue=()=>{p.pending??=[];if(!p.pending.includes(s))p.pending.push(s)};
+ if(p.state==='D'){if(['TERM','INT','HUP','KILL'].includes(s))queue();return 'Signal request accepted; simulated I/O wait remains. Stop/resume transitions are not modeled in D state.';}
+ if(s==='KILL'){p.state='EXIT';p.pending=[];return 'Signal request accepted; forced exit (no app cleanup).';}
+ if(s==='STOP'){p.state='T';return 'Signal request accepted; process suspended.';}
+ if(s==='CONT'){if(p.state==='T')p.state='S';if(p.pending?.length){let pending=p.pending.join('/');p.pending=[];p.state='EXIT';return 'Process resumed; pending termination signal delivered ('+pending+').';}return 'Signal request accepted; process continued.';}
+ if(['TERM','INT','HUP'].includes(s)){if(p.state==='T'){queue();return 'Signal request accepted; '+s+' pending until process resumes.';}p.state='EXIT';return 'Signal request accepted; process exited (simulated default action).';}
+ return 'Unsupported signal.';}
+
+const aliases={'15':'TERM','9':'KILL','19':'STOP','18':'CONT','2':'INT','1':'HUP','0':'0'};function run(raw){let c=raw.trim();if(!c)return;if(c==='clear'){$('simOutput').textContent='';return}log('$ '+c);if(c==='help'){log('Supported: ps | pgrep -x NAME | kill -l | kill PID | kill -SIGNAL PID | pkill -TERM -x NAME | clear | reset');return}if(c==='reset'){resetSim();return}if(c==='ps'||c==='ps -ef'){log('PID   STAT  COMMAND\n'+procs.filter(live).map(p=>`${p.id}  ${p.state.padEnd(4)}  ${p.name}${p.pending?.length?' ['+p.pending.join('/')+' pending]':''}`).join('\n'));return}if(c==='kill -l'){log('1 HUP  2 INT  9 KILL  15 TERM  18 CONT  19 STOP (subset, x86-64)');return}let m=c.match(/^pgrep -x ([\w-]+)$/);if(m){log(procs.filter(p=>live(p)&&p.name===m[1]).map(p=>p.id).join('\n')||'(no matches)');return}m=c.match(/^pkill -TERM -x ([\w-]+)$/);if(m){let a=procs.filter(p=>live(p)&&p.name===m[1]);log(a.length?a.map(p=>`${p.id}: ${signal(p,'TERM')}`).join('\n'):'(no matches)');renderProcs();return}m=c.match(/^kill(?: -([A-Za-z0-9]+))? ([1-9][0-9]*)$/);if(m){let s=(m[1]||'TERM').toUpperCase().replace(/^SIG/,'');s=aliases[s]||s;if(!['0','TERM','KILL','STOP','CONT','INT','HUP'].includes(s)){log('Unsupported signal in this simulator.');return}log(signal(procs.find(p=>p.id===Number(m[2])),s));renderProcs();return}log('Unsupported command. This simulator accepts only the documented safe subset. Type help.')} $('simForm').onsubmit=e=>{e.preventDefault();run($('simInput').value);$('simInput').value='';$('simInput').focus()};$('simReset').onclick=resetSim;['ps','kill -TERM 4101','kill -STOP 4102','kill -CONT 4102','kill -TERM 4102','kill -KILL 4102','kill -KILL 4103','kill -KILL 4104'].forEach(c=>{let b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=()=>run(c);$('quick').append(b)});resetSim();
+const quiz=[[0, "kill sends a signal, which may terminate, pause or do something else."], [1, "TERM is the default and allows cooperative handling."], [2, "KILL and STOP cannot be caught, blocked or ignored."], [1, "It checks whether the target exists and permission allows signaling; it does not check health."], [1, "A zombie has already exited and needs reaping."], [1, "The manager controls the whole service lifecycle."], [1, "pgrep lists matches without signaling."], [2, "Uninterruptible waits may delay termination."], [1, "Default HUP terminates; some apps implement reload."], [1, "Inspect restart policy and manage the workload through its supervisor."]];$('grade').onclick=()=>{let score=0,answered=0;quiz.forEach(([correct,why],i)=>{let c=document.querySelector(`input[name=q${i}]:checked`);if(c)answered++;let ok=c&&Number(c.value)===correct;if(ok)score++;$('feedback'+i).textContent=(ok?'Correct. ':c?'Incorrect. ':'Unanswered. ')+why});$('quizScore').textContent=`Score: ${score}/${quiz.length} · ${answered}/${quiz.length} answered. ${score>=8?'Strong result — Signal Operator assessment passed.':'Review the explanations and try again.'}`};$('resetQuiz').onclick=()=>{document.querySelectorAll('.quiz-question input').forEach(c=>c.checked=false);quiz.forEach((_,i)=>$('feedback'+i).textContent='');$('quizScore').textContent='Score appears here.'};
+
+let printDetails=[];addEventListener('beforeprint',()=>{printDetails=[...document.querySelectorAll('details:not([open])')];printDetails.forEach(d=>d.open=true)});addEventListener('afterprint',()=>{printDetails.forEach(d=>d.open=false)});
+</script></body></html>
