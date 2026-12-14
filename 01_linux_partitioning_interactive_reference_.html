@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Linux Partition Lab — Interactive Beginner Reference</title>
+<style>
+:root{
+  --bg:#07111f;--surface:#0d1a2d;--surface-2:#13233b;--surface-3:#182b47;
+  --text:#f4f8ff;--muted:#b7c4d8;--line:#2a4265;--accent:#63d9ff;--accent-2:#83f5af;
+  --gold:#ffd166;--danger:#ff7b7b;--ok:#62e6a2;--code:#050c16;--shadow:0 16px 44px rgba(0,0,0,.28);
+  --radius:18px;--max:1180px;
+}
+html[data-theme="light"]{
+  --bg:#f3f7fc;--surface:#ffffff;--surface-2:#edf4fb;--surface-3:#e1edf9;
+  --text:#172235;--muted:#52647c;--line:#cbd9ea;--accent:#087aa8;--accent-2:#138a4b;
+  --gold:#9a6700;--danger:#b42318;--ok:#087443;--code:#0b1220;--shadow:0 14px 34px rgba(29,54,88,.12);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(circle at 10% -10%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 33%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.62}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+a{color:var(--accent)}
+code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{width:min(var(--max),calc(100% - 32px));margin:auto}
+.hero{padding:42px 0 30px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:.9rem}
+h1{font-size:clamp(2.4rem,6vw,5.2rem);line-height:.96;letter-spacing:-.055em;margin:16px 0 18px}
+h2{font-size:clamp(1.55rem,3vw,2.35rem);line-height:1.12;letter-spacing:-.03em;margin:0}
+h3{font-size:1.12rem;line-height:1.25;margin:0 0 8px}
+p{color:var(--muted);margin:8px 0}
+.lead{font-size:1.12rem;max-width:760px;color:color-mix(in srgb,var(--text) 86%,var(--muted))}
+.badges{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.badge{border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:7px 11px;color:var(--muted);font-size:.88rem}
+.hero-art{border:1px solid var(--line);border-radius:28px;background:linear-gradient(145deg,var(--surface-2),var(--surface));padding:20px;box-shadow:var(--shadow)}
+.disk-illustration{width:100%;height:auto;display:block}.disk-ring{transform-origin:50% 50%;animation:spin 18s linear infinite}.disk-arm{transform-origin:79% 35%;animation:sweep 4s ease-in-out infinite alternate}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes sweep{from{transform:rotate(-6deg)}to{transform:rotate(14deg)}}
+.sticky{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.navbar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0}.brand{font-weight:800;white-space:nowrap}.navlinks{display:flex;gap:4px;overflow:auto;scrollbar-width:none}.navlinks a{white-space:nowrap;text-decoration:none;color:var(--muted);border-radius:999px;padding:7px 9px;font-size:.86rem}.navlinks a:hover{background:var(--surface);color:var(--text)}
+.icon-button,.button{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:12px;padding:9px 12px}.button.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent;color:#06111d;font-weight:800}.button.danger{background:color-mix(in srgb,var(--danger) 16%,var(--surface));border-color:color-mix(in srgb,var(--danger) 45%,var(--line));color:var(--text)}.button:hover,.icon-button:hover{filter:brightness(1.07)}
+.voicebar{margin:22px 0 8px;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:14px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}.voice-controls{display:flex;gap:8px;flex-wrap:wrap}.voice-settings{display:flex;gap:9px;align-items:center;justify-content:flex-end;flex-wrap:wrap}.voice-settings select{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);padding:8px}.voice-status{grid-column:1/-1;color:var(--muted);font-size:.9rem;min-height:1.4em}
+main{padding:24px 0 70px}.section{scroll-margin-top:76px;padding:28px 0}.section-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}.section-title{display:flex;gap:12px;align-items:flex-start}.section-number{display:grid;place-items:center;min-width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--accent) 17%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));font-weight:900;color:var(--accent)}.section-sub{max-width:780px}
+.grid{display:grid;gap:16px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 97%,white 3%),var(--surface));border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}.card.flat{box-shadow:none}.card.warn{border-color:color-mix(in srgb,var(--gold) 48%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 9%,var(--surface)),var(--surface))}.card.danger{border-color:color-mix(in srgb,var(--danger) 50%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--danger) 9%,var(--surface)),var(--surface))}.card.success{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 8%,var(--surface)),var(--surface))}
+.callout{border-left:4px solid var(--accent);border-radius:0 12px 12px 0;background:var(--surface-2);padding:12px 14px;margin-top:13px;color:var(--muted)}.callout strong{color:var(--text)}.callout.danger{border-left-color:var(--danger)}.callout.gold{border-left-color:var(--gold)}.callout.ok{border-left-color:var(--ok)}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.kpi{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px}.kpi strong{display:block;font-size:1.45rem;color:var(--text)}.kpi span{color:var(--muted);font-size:.84rem}
+.story-stage{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.story-step{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:14px;opacity:.38;transform:translateY(4px);transition:.25s ease}.story-step.active{opacity:1;transform:none;border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--surface))}.story-icon{font-size:2rem}.story-label{font-weight:800;margin-top:5px}.story-desc{font-size:.86rem;color:var(--muted)}.story-caption{min-height:76px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:13px;margin-top:12px}
+.lifecycle{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.life-step{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px;text-align:center;position:relative}.life-step:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:33%;z-index:2;color:var(--accent);font-weight:900}.life-step strong{display:block}.life-step span{font-size:.82rem;color:var(--muted)}
+.disk-workbench{border:1px solid var(--line);background:linear-gradient(180deg,var(--surface-2),var(--surface));border-radius:22px;padding:18px}.disk-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.disk-meta code{color:var(--accent)}.visual-controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.visual-controls button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#06111d;font-weight:800}.disk-bar{display:flex;min-height:118px;border:2px solid var(--line);border-radius:18px;overflow:hidden;background:repeating-linear-gradient(135deg,var(--surface),var(--surface) 12px,var(--surface-2) 12px,var(--surface-2) 24px)}.partition-button,.unallocated{border:0;border-right:1px solid var(--line);border-radius:0;background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--text);padding:10px;display:flex;min-width:82px;flex-direction:column;justify-content:center;align-items:center;text-align:center}.partition-button:hover,.partition-button:focus-visible{filter:brightness(1.09)}.partition-button:last-child,.unallocated:last-child{border-right:0}.partition-button.p2{background:color-mix(in srgb,var(--accent-2) 18%,var(--surface))}.unallocated{background:transparent;color:var(--muted);flex:1}.part-name{font-weight:900}.part-small{font-size:.8rem;color:var(--muted)}.partition-details{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:13px;margin-top:12px;min-height:84px}.partition-details code{color:var(--accent)}
+.command-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}.command-title{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:800}.risk{border-radius:999px;padding:3px 8px;font-size:.74rem;border:1px solid}.risk.safe{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.risk.care{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}.risk.hot{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+pre{margin:0;position:relative;background:var(--code);color:#edf4ff;padding:16px 54px 16px 16px;overflow:auto;line-height:1.52;tab-size:2}pre code{white-space:pre;font-size:.9rem}.copy-btn{position:absolute;right:9px;top:9px;border:1px solid #334766;border-radius:9px;background:#13223a;color:#edf4ff;padding:6px 8px;font-size:.78rem}.copy-btn:hover{background:#1d3252}.command-note{padding:10px 14px;color:var(--muted);font-size:.9rem}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}th,td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:var(--surface-2);color:var(--text)}td{color:var(--muted)}tr:last-child td{border-bottom:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab-button{border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);padding:8px 12px}.tab-button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#06111d;font-weight:800}.tab-panel[hidden]{display:none}
+.terminal{border:1px solid var(--line);background:#07101c;border-radius:18px;overflow:hidden}.terminal-head{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#111e31;padding:10px 12px;color:#dce7f7}.terminal-dots{display:flex;gap:6px}.terminal-dots span{width:10px;height:10px;border-radius:50%;background:#ff7b7b}.terminal-dots span:nth-child(2){background:#ffd166}.terminal-dots span:nth-child(3){background:#62e6a2}.terminal-output{white-space:pre-wrap;min-height:310px;max-height:430px;overflow:auto;padding:16px;color:#eaf2ff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;line-height:1.48}.demo-status{padding:9px 12px;border-top:1px solid #223550;color:#aebbd0;font-size:.88rem}
+.gui-window{border:1px solid var(--line);border-radius:17px;overflow:hidden;background:var(--surface)}.gui-titlebar{padding:9px 12px;background:var(--surface-3);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}.gui-toolbar{display:flex;gap:8px;padding:10px;border-bottom:1px solid var(--line)}.gui-pill{border:1px solid var(--line);border-radius:8px;padding:5px 8px;color:var(--muted);font-size:.82rem}.gui-disk{display:flex;height:88px;margin:16px;border:2px solid var(--line);border-radius:13px;overflow:hidden}.gui-disk div{display:grid;place-items:center;text-align:center;padding:6px;border-right:1px solid var(--line)}.gui-disk div:last-child{border-right:0}.gui-list{margin:0 16px 16px}.gui-list div{display:grid;grid-template-columns:1.2fr .8fr .8fr 1fr;gap:8px;padding:8px;border-bottom:1px solid var(--line);color:var(--muted)}
+.lab-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.lab-nav button{border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);padding:8px 11px}.lab-nav button.active{background:var(--accent);color:#06111d;border-color:var(--accent);font-weight:800}.lab-pane[hidden]{display:none}.step-list{counter-reset:lab}.lab-step{position:relative;padding:0 0 18px 50px}.lab-step::before{counter-increment:lab;content:counter(lab);position:absolute;left:0;top:0;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--accent) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 42%,var(--line));color:var(--accent);font-weight:900}.lab-step:not(:last-child)::after{content:"";position:absolute;left:16px;top:36px;bottom:2px;border-left:2px dotted var(--line)}
+.choice-grid{display:grid;gap:9px}.choice{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);padding:11px;text-align:left}.choice.correct{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}.choice.wrong{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}.feedback{min-height:58px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);padding:11px;margin-top:10px;color:var(--muted)}
+.quiz-card{border:1px solid var(--line);border-radius:15px;background:var(--surface);padding:15px}.quiz-options{display:grid;gap:8px;margin-top:10px}.quiz-options button{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);padding:10px;text-align:left}.quiz-options button.correct{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}.quiz-options button.wrong{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--surface))}.quiz-feedback{margin-top:9px;color:var(--muted);min-height:1.4em}.score-box{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:15px;background:var(--surface-2);padding:14px;margin-top:14px}.score{font-size:1.6rem;font-weight:900;color:var(--accent)}
+.check-row{display:flex;gap:10px;align-items:flex-start;margin:9px 0}.check-row input{margin-top:5px}.progress{height:10px;border-radius:999px;background:var(--surface-3);overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s ease}.progress-text{font-size:.88rem;color:var(--muted);margin-top:5px}
+.cheat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cheat{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:13px}.cheat code{display:block;color:var(--accent);margin-bottom:5px;overflow-wrap:anywhere}.footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--muted)}
+.toast{position:fixed;right:18px;bottom:18px;z-index:70;max-width:320px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);box-shadow:var(--shadow);padding:10px 12px;color:var(--text);opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:none}
+@media(max-width:900px){.hero-grid,.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.hero-art{max-width:520px}.navlinks{display:none}.voicebar{grid-template-columns:1fr}.voice-settings{justify-content:flex-start}.story-stage{grid-template-columns:repeat(2,minmax(0,1fr))}.lifecycle{grid-template-columns:repeat(3,minmax(0,1fr))}.life-step:nth-child(3)::after,.life-step:nth-child(6)::after{display:none}}
+@media(max-width:560px){#tools table{display:block;max-width:100%;overflow-x:auto}.wrap{width:min(100% - 20px,var(--max))}.hero{padding-top:28px}.story-stage,.lifecycle,.kpi-row,.cheat-grid{grid-template-columns:1fr}.life-step::after{display:none}.section-head{display:block}.section-head>.button{margin-top:10px}.disk-bar{flex-direction:column}.partition-button,.unallocated{width:100%!important;min-height:74px;border-right:0;border-bottom:1px solid var(--line)}.partition-button:last-child,.unallocated:last-child{border-bottom:0}.gui-list div{grid-template-columns:1fr 1fr}.score-box{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media print{.sticky,.voicebar,.section-head>.button,.visual-controls,.copy-btn,.lab-nav,.quiz-options,.toast{display:none!important}body{background:white;color:black}.card,.command-card,.disk-workbench{box-shadow:none;break-inside:avoid}.section{page-break-inside:auto}}
+
+/* Interactive learning coach — floating, section-aware, non-blocking on desktop */
+.coach-intro{margin:20px auto 4px;border:1px solid color-mix(in srgb,var(--accent) 36%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface));border-radius:var(--radius);padding:14px 16px;display:flex;gap:18px;align-items:center;justify-content:space-between}.coach-intro p{margin:3px 0 0;max-width:820px}.coach-intro-actions{display:flex;gap:8px;flex-wrap:wrap;flex:0 0 auto}
+.coach-launcher{position:fixed;right:16px;bottom:16px;z-index:120;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));background:var(--surface);color:var(--text);border-radius:999px;padding:10px 15px;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;font-weight:800}.coach-launcher .pulse{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 45%,transparent);animation:coachPulse 2s infinite}@keyframes coachPulse{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.coach-panel{position:fixed;right:16px;bottom:16px;z-index:125;width:min(370px,calc(100vw - 24px));max-height:calc(100vh - 92px);display:grid;grid-template-rows:auto auto minmax(120px,1fr) auto;background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 42%,var(--line));border-radius:22px;box-shadow:0 22px 60px rgba(0,0,0,.34);overflow:hidden;opacity:0;pointer-events:none;transform:translateY(18px) scale(.98);transition:.22s ease}.coach-open .coach-panel{opacity:1;pointer-events:auto;transform:none}.coach-open .coach-launcher{opacity:0;pointer-events:none}.coach-head{padding:13px 14px 11px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));border-bottom:1px solid var(--line)}.coach-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.coach-title{display:flex;gap:9px;align-items:center;font-weight:900}.coach-section{font-size:.83rem;color:var(--muted);margin-top:3px}.coach-close{border:1px solid var(--line);background:var(--surface-2);color:var(--text);width:34px;height:34px;border-radius:10px}.coach-progress{height:5px;background:var(--surface-3);margin-top:9px;border-radius:999px;overflow:hidden}.coach-progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s ease}.coach-controls{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}.coach-control-row{display:flex;gap:6px;flex-wrap:wrap}.coach-control-row button{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:10px;padding:7px 9px;font-size:.86rem}.coach-control-row button.primary{background:var(--accent);color:#03121a;border-color:var(--accent);font-weight:900}.coach-control-row button:disabled{opacity:.45;cursor:not-allowed}.coach-settings{display:grid;grid-template-columns:1fr 1fr;gap:7px}.coach-settings label{font-size:.75rem;color:var(--muted)}.coach-settings select{width:100%;margin-top:3px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:9px;padding:6px}.coach-conversation{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:9px}.coach-bubble{border-radius:14px;padding:10px 11px;border:1px solid var(--line);font-size:.92rem}.coach-bubble.coach{background:color-mix(in srgb,var(--accent) 9%,var(--surface-2))}.coach-bubble.user{background:color-mix(in srgb,var(--accent-2) 9%,var(--surface-2));margin-left:22px}.coach-bubble strong{color:var(--text)}.coach-status{font-size:.78rem;color:var(--muted);padding:0 2px}.coach-prompt{padding:11px 12px;border-top:1px solid var(--line);background:var(--surface)}.coach-prompt-title{font-size:.85rem;font-weight:900;margin-bottom:7px}.coach-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.coach-actions button{border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:10px;padding:8px;font-size:.83rem;text-align:left}.coach-actions button:hover{border-color:var(--accent)}.coach-ask{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:9px}.coach-ask input{min-width:0;border:1px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:10px;padding:8px 9px}.coach-ask button{border:0;background:var(--accent);color:#03121a;border-radius:10px;padding:8px 11px;font-weight:900}.coach-tip{font-size:.72rem;color:var(--muted);margin-top:6px}.coach-voice-off .coach-title::after{content:'Voice off';font-size:.68rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 6px}.coach-open .narrate[data-narrate].coach-current{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 16%,transparent)}
+@media(min-width:1100px){body.coach-open{padding-right:390px;transition:padding-right .2s ease}.coach-panel{right:14px}.sticky{transition:right .2s ease}.coach-open .sticky{right:390px}}
+@media(max-width:1099px){.coach-open .coach-panel{max-height:52vh;bottom:8px;right:8px}.coach-open{padding-bottom:54vh}.coach-intro{align-items:flex-start;flex-direction:column}.coach-intro-actions{width:100%}}
+@media(max-width:520px){.coach-panel{width:calc(100vw - 12px);right:6px!important;bottom:6px!important;border-radius:18px}.coach-actions{grid-template-columns:1fr}.coach-settings{grid-template-columns:1fr 1fr}.coach-control-row button{padding:7px 8px}.coach-intro-actions .button{flex:1}.coach-launcher{right:10px;bottom:10px}}
+@media print{.coach-intro,.coach-launcher,.coach-panel{display:none!important}body.coach-open{padding:0!important}}
+
+</style>
+
+
+
+<!-- GNU-UNIX-AI-TUTOR-V2.1:BEGIN -->
+<link rel="stylesheet" href="/_platform/ai-tutor/ai-tutor-v2.css">
+<script src="/_platform/config/learning-platform.js"></script>
+<script src="/_platform/profiles/linux-operations-profiles.js"></script>
+<script src="/_platform/profiles/freebsd-operations-profiles.js"></script>
+<script>window.GNU_LEARNING_DOC={"id":"linux-beginner-linux-training-understanding-snapshots-partitions-lvm-01-linux-partitioning-interactive-referen","title":"Linux Partition Lab — Interactive Beginner Reference","osFamily":"Linux","domain":"linux-storage","level":"beginner","aiLevel":"operations","profile":"generic","capabilities":["concept-tutor","voice-coach","lab-generator","incident-simulator"],"topics":["storage","filesystem","capacity","recovery"],"safetyRules":["Never execute generated commands automatically","Separate observation commands from state-changing commands","Mark destructive commands clearly and require verification first"]};</script>
+<script defer src="/_platform/ai-tutor/ai-tutor-v2.js"></script>
+<!-- GNU-UNIX-AI-TUTOR-V2.1:END -->
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">🧰 Beginner lab • Ubuntu & Rocky Linux</span>
+      <h1>Linux Partition Lab</h1>
+      <p class="lead">Learn how a raw disk becomes usable storage: identify it, create a GPT partition table, make partitions, format filesystems, mount them, and configure safe persistence.</p>
+      <div class="badges"><span class="badge">💽 fdisk</span><span class="badge">📐 parted</span><span class="badge">🧭 cfdisk</span><span class="badge">🖥️ GParted</span><span class="badge">🧪 Safe loopback labs</span></div>
+      <div class="kpi-row"><div class="kpi"><strong>15</strong><span>guided sections</span></div><div class="kpi"><strong>2</strong><span>distribution paths</span></div><div class="kpi"><strong>0</strong><span>real disks required</span></div></div>
+    </div>
+    <div class="hero-art" aria-label="Animated hard disk illustration">
+      <svg class="disk-illustration" viewBox="0 0 520 380" role="img" aria-label="Hard disk platter with a moving actuator arm">
+        <rect x="25" y="25" width="470" height="330" rx="38" fill="var(--surface)" stroke="var(--line)" stroke-width="4"/>
+        <g class="disk-ring">
+          <circle cx="220" cy="190" r="128" fill="none" stroke="var(--accent)" stroke-opacity=".34" stroke-width="28"/>
+          <circle cx="220" cy="190" r="84" fill="none" stroke="var(--accent-2)" stroke-opacity=".32" stroke-width="24"/>
+          <circle cx="220" cy="190" r="31" fill="var(--surface-3)" stroke="var(--line)" stroke-width="8"/>
+          <path d="M220 62V318M92 190H348" stroke="var(--line)" stroke-width="3" stroke-dasharray="8 10"/>
+        </g>
+        <g class="disk-arm">
+          <circle cx="416" cy="118" r="33" fill="var(--surface-3)" stroke="var(--line)" stroke-width="5"/>
+          <path d="M410 119L270 195" stroke="var(--gold)" stroke-width="18" stroke-linecap="round"/>
+          <rect x="251" y="181" width="52" height="25" rx="8" fill="var(--accent)" transform="rotate(-28 277 194)"/>
+        </g>
+        <text x="260" y="338" text-anchor="middle" fill="var(--muted)" font-size="19">Disk → partitions → filesystems → mount points</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div class="sticky">
+  <nav class="wrap navbar" aria-label="Main navigation">
+    <div class="brand">💽 Partition Lab</div>
+    <div class="navlinks"><a href="#safety">Safety</a><a href="#story">Analogy</a><a href="#visualizer">Visualizer</a><a href="#identify">Identify</a><a href="#tools">Tools</a><a href="#os">Ubuntu/Rocky</a><a href="#fdisk">fdisk</a><a href="#parted">parted</a><a href="#gparted">GParted</a><a href="#lab">Lab</a><a href="#troubleshoot">Rescue</a><a href="#quiz">Quiz</a></div>
+    <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle light and dark theme">☀️</button>
+  </nav>
+</div>
+
+<div class="wrap coach-intro" aria-label="Interactive learning coach introduction">
+  <div>
+    <strong>🎧 Interactive English Learning Coach</strong>
+    <p>Use the floating coach to hear explanations, pause/resume, replay, check your understanding, ask common questions, and request a different analogy—without covering the lesson on desktop.</p>
+  </div>
+  <div class="coach-intro-actions">
+    <button class="button primary" id="openCoach" type="button">Open coach</button>
+    <button class="button" id="startGuidedLesson" type="button">▶ Start guided lesson</button>
+  </div>
+</div>
+
+<main class="wrap">
+<section class="section" id="safety">
+  <div class="section-head"><div class="section-title"><span class="section-number">0</span><div><h2>Safety before syntax</h2><p class="section-sub">Partitioning tools can alter disk structure. The course uses a disposable disk image attached as a loop device.</p></div></div><button class="button narrate" type="button" data-narrate="safety">🎧 Explain with Coach</button></div>
+  <div class="grid grid-2">
+    <div class="card danger"><h3>Never guess a device name</h3><p>Commands such as <code>mkfs</code>, partition deletion, and <code>wipefs</code> can destroy data when pointed at the wrong device.</p><div class="callout danger"><strong>Golden rule:</strong> inspect with <code>lsblk -f</code>, verify size and mount points, then modify only the intended lab disk.</div><table><thead><tr><th>Risk</th><th>Examples</th></tr></thead><tbody><tr><td>Safe inspection</td><td><code>lsblk</code>, <code>blkid</code>, <code>findmnt</code></td></tr><tr><td>Changes layout</td><td><code>fdisk</code>, <code>parted</code>, <code>gparted</code></td></tr><tr><td>Potentially destructive</td><td><code>mkfs</code>, delete partition, <code>wipefs -a</code></td></tr></tbody></table></div>
+    <div class="card"><h3>Pre-flight checklist</h3><p>Complete this before running a write operation.</p><label class="check-row"><input type="checkbox" data-check="0"> <span>I ran <code>lsblk -f</code> and checked mount points.</span></label><label class="check-row"><input type="checkbox" data-check="1"> <span>I confirmed the device size and name.</span></label><label class="check-row"><input type="checkbox" data-check="2"> <span>I am using a loop device or disposable VM disk.</span></label><label class="check-row"><input type="checkbox" data-check="3"> <span>I understand disk versus partition naming.</span></label><label class="check-row"><input type="checkbox" data-check="4"> <span>I have a backup plan for any real data.</span></label><div class="progress" aria-label="Safety checklist progress"><span id="safetyProgress"></span></div><div class="progress-text" id="safetyProgressText">0 of 5 safety checks complete</div></div>
+  </div>
+</section>
+
+<section class="section" id="story">
+  <div class="section-head"><div class="section-title"><span class="section-number">1</span><div><h2>Fun analogy: Build a Storage City</h2><p class="section-sub">The analogy explains the exact sequence without hiding the technical terms.</p></div></div><button class="button narrate" type="button" data-narrate="story">🎧 Explain with Coach</button></div>
+  <div class="card">
+    <div class="story-stage" id="storyStage">
+      <div class="story-step active" data-story="0"><div class="story-icon">🏞️</div><div class="story-label">Disk</div><div class="story-desc">Empty land</div></div>
+      <div class="story-step" data-story="1"><div class="story-icon">🗺️</div><div class="story-label">Partition table</div><div class="story-desc">City map</div></div>
+      <div class="story-step" data-story="2"><div class="story-icon">🏘️</div><div class="story-label">Partitions</div><div class="story-desc">Plots of land</div></div>
+      <div class="story-step" data-story="3"><div class="story-icon">🧱</div><div class="story-label">Filesystem</div><div class="story-desc">Rooms and shelves</div></div>
+      <div class="story-step" data-story="4"><div class="story-icon">🚪</div><div class="story-label">Mount point</div><div class="story-desc">Accessible address</div></div>
+    </div>
+    <div class="story-caption" id="storyCaption" aria-live="polite"><strong>Step 1 — Disk:</strong> a raw disk is like empty land. It exists, but Linux cannot store normal files on it yet.</div>
+    <div class="visual-controls"><button class="button primary" id="storyReplay" type="button">↻ Replay story</button><button class="button" id="storyNext" type="button">Next step →</button></div>
+  </div>
+</section>
+
+<section class="section" id="concepts">
+  <div class="section-head"><div class="section-title"><span class="section-number">2</span><div><h2>Four ideas that must stay separate</h2><p class="section-sub">Most beginner mistakes come from mixing up partitioning, formatting, and mounting.</p></div></div><button class="button narrate" type="button" data-narrate="concepts">🎧 Explain with Coach</button></div>
+  <div class="grid grid-4">
+    <div class="card flat"><h3>💽 Disk</h3><p>A complete block device such as <code>/dev/sdb</code>, <code>/dev/nvme0n1</code>, or <code>/dev/loop0</code>.</p></div>
+    <div class="card flat"><h3>✂️ Partition</h3><p>A defined region inside the disk, such as <code>/dev/sdb1</code> or <code>/dev/nvme0n1p1</code>.</p></div>
+    <div class="card flat"><h3>🗂️ Filesystem</h3><p>The structure created by <code>mkfs</code>, such as ext4, XFS, or FAT32.</p></div>
+    <div class="card flat"><h3>📁 Mount point</h3><p>A directory where Linux exposes the filesystem, such as <code>/data</code>.</p></div>
+  </div>
+  <div class="lifecycle" style="margin-top:16px"><div class="life-step"><strong>Identify</strong><span>lsblk -f</span></div><div class="life-step"><strong>Partition</strong><span>fdisk / parted</span></div><div class="life-step"><strong>Re-read</strong><span>partprobe</span></div><div class="life-step"><strong>Format</strong><span>mkfs</span></div><div class="life-step"><strong>Mount</strong><span>mount</span></div><div class="life-step"><strong>Persist</strong><span>UUID + fstab</span></div></div>
+  <div class="grid grid-2" style="margin-top:16px">
+    <div class="card"><h3>GPT versus MBR/DOS</h3><table><thead><tr><th>Feature</th><th>GPT</th><th>MBR/DOS</th></tr></thead><tbody><tr><td>Best default for new Linux disks</td><td>Usually yes</td><td>Legacy compatibility</td></tr><tr><td>Large disks</td><td>Supports disks beyond 2 TiB</td><td>Traditional limit near 2 TiB</td></tr><tr><td>Partitions</td><td>Many entries without extended partitions</td><td>Four primary entries, or extended/logical layout</td></tr><tr><td>UEFI</td><td>Common choice</td><td>Mainly legacy BIOS use</td></tr></tbody></table></div>
+    <div class="card"><h3>Device naming</h3><table><thead><tr><th>Disk</th><th>First partition</th></tr></thead><tbody><tr><td><code>/dev/sda</code></td><td><code>/dev/sda1</code></td></tr><tr><td><code>/dev/nvme0n1</code></td><td><code>/dev/nvme0n1p1</code></td></tr><tr><td><code>/dev/vda</code></td><td><code>/dev/vda1</code></td></tr><tr><td><code>/dev/loop0</code></td><td><code>/dev/loop0p1</code></td></tr></tbody></table><div class="callout gold"><strong>Why the “p”?</strong> NVMe and loop disk names already end with a digit, so Linux inserts <code>p</code> before the partition number.</div></div>
+  </div>
+</section>
+
+<section class="section" id="visualizer">
+  <div class="section-head"><div class="section-title"><span class="section-number">3</span><div><h2>Animated disk visualizer</h2><p class="section-sub">Click lifecycle stages and partitions. Details always appear below the disk—never as overlapping hover text.</p></div></div><button class="button narrate" type="button" data-narrate="visualizer">🎧 Explain with Coach</button></div>
+  <div class="disk-workbench">
+    <div class="disk-meta"><strong id="diskStateTitle">Raw disk</strong><code id="diskStateDevice">/dev/loop0</code></div>
+    <div class="visual-controls" id="diskControls"><button class="button" type="button" data-disk-step="0" aria-pressed="true">0 Raw</button><button class="button" type="button" data-disk-step="1" aria-pressed="false">1 GPT</button><button class="button" type="button" data-disk-step="2" aria-pressed="false">2 Partitions</button><button class="button" type="button" data-disk-step="3" aria-pressed="false">3 Format</button><button class="button" type="button" data-disk-step="4" aria-pressed="false">4 Mount</button><button class="button" type="button" data-disk-step="5" aria-pressed="false">5 fstab</button></div>
+    <div class="disk-bar" id="diskBar"><div class="unallocated" style="width:100%"><span class="part-name">Unallocated</span><span class="part-small">3 GiB</span></div></div>
+    <div class="partition-details" id="partitionDetails" aria-live="polite"><strong>Raw disk:</strong> no partition table, partitions, filesystems, or mount points exist yet.</div>
+  </div>
+</section>
+
+<section class="section" id="identify">
+  <div class="section-head"><div class="section-title"><span class="section-number">4</span><div><h2>Identify the correct disk</h2><p class="section-sub">Inspect first. Changes come later.</p></div></div><button class="button narrate" type="button" data-narrate="identify">🎧 Explain with Coach</button></div>
+  <div class="grid grid-2">
+    <div class="command-card"><div class="command-title"><span>lsblk -f</span><span class="risk safe">SAFE</span></div><pre><code>lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINTS</code></pre><div class="command-note">Best first command. It shows disks, partitions, filesystems, labels, UUIDs, and mount points.</div></div>
+    <div class="command-card"><div class="command-title"><span>findmnt</span><span class="risk safe">SAFE</span></div><pre><code>findmnt /
+findmnt /data
+findmnt --real</code></pre><div class="command-note">Shows what is mounted and where. Useful before unmounting or repartitioning.</div></div>
+    <div class="command-card"><div class="command-title"><span>fdisk -l</span><span class="risk safe">SAFE</span></div><pre><code>sudo fdisk -l</code></pre><div class="command-note">Lists partition tables and sector details. Running <code>fdisk</code> without <code>-l</code> opens editing mode.</div></div>
+    <div class="command-card"><div class="command-title"><span>blkid</span><span class="risk safe">SAFE</span></div><pre><code>sudo blkid
+sudo blkid /dev/sdb1</code></pre><div class="command-note">Displays filesystem type, label, and UUID.</div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Mini challenge: which disk is the likely new lab disk?</h3><pre><code>NAME        SIZE TYPE FSTYPE MOUNTPOINTS
+nvme0n1     477G disk
+├─nvme0n1p1 512M part vfat   /boot/efi
+└─nvme0n1p2 476G part ext4   /
+sdb          20G disk</code></pre><div class="choice-grid" id="diskChoice"><button class="choice" type="button" data-correct="false">/dev/nvme0n1 — it is the largest</button><button class="choice" type="button" data-correct="false">/dev/nvme0n1p2 — it is ext4</button><button class="choice" type="button" data-correct="true">/dev/sdb — separate 20 GiB disk with no partitions or mount points</button></div><div class="feedback" id="diskChoiceFeedback" aria-live="polite">Choose an answer.</div></div>
+</section>
+
+<section class="section" id="tools">
+  <div class="section-head"><div class="section-title"><span class="section-number">5</span><div><h2>Which partitioning tool should you use?</h2><p class="section-sub">All tools operate on the same disk structures, but their interfaces and automation strengths differ.</p></div></div><button class="button narrate" type="button" data-narrate="tools">🎧 Explain with Coach</button></div>
+  <table><thead><tr><th>Tool</th><th>Interface</th><th>Best use</th><th>Beginner note</th></tr></thead><tbody>
+    <tr><td><code>fdisk</code></td><td>Interactive CLI</td><td>General GPT/MBR partitioning</td><td>Changes remain in memory until <code>w</code>.</td></tr>
+    <tr><td><code>cfdisk</code></td><td>Menu-based terminal UI</td><td>Visual terminal workflow</td><td>Easier to navigate than raw fdisk prompts.</td></tr>
+    <tr><td><code>parted</code></td><td>Interactive or scripted CLI</td><td>Automation and large disks</td><td><code>mkpart</code> creates a partition; it does not format it.</td></tr>
+    <tr><td><code>gdisk</code></td><td>Interactive CLI</td><td>GPT-focused repair and editing</td><td>Useful when working specifically with GPT structures.</td></tr>
+    <tr><td><code>sfdisk</code></td><td>Script-oriented CLI</td><td>Repeatable layouts and backups</td><td>Powerful; use carefully in automation.</td></tr>
+    <tr><td><code>GParted</code></td><td>Graphical desktop</td><td>Visual creation, resize, move, format</td><td>Pending operations are applied only after confirmation.</td></tr>
+    <tr><td><code>lsblk</code></td><td>Inspection CLI</td><td>View topology</td><td>Does not create partitions.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="section" id="os">
+  <div class="section-head"><div class="section-title"><span class="section-number">6</span><div><h2>Ubuntu and Rocky Linux preparation</h2><p class="section-sub">The core commands are mostly the same; package installation differs.</p></div></div><button class="button narrate" type="button" data-narrate="os">🎧 Explain with Coach</button></div>
+  <div class="card">
+    <div class="tabs" role="tablist" aria-label="Distribution tabs"><button class="tab-button" type="button" role="tab" aria-selected="true" aria-controls="ubuntuPanel" id="ubuntuTab">Ubuntu</button><button class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="rockyPanel" id="rockyTab">Rocky Linux</button></div>
+    <div class="tab-panel" id="ubuntuPanel" role="tabpanel" aria-labelledby="ubuntuTab"><div class="command-card"><div class="command-title">Ubuntu packages</div><pre><code>sudo apt update
+sudo apt install -y util-linux fdisk parted gdisk gparted xfsprogs dosfstools</code></pre><div class="command-note">On Ubuntu, <code>fdisk</code>/<code>cfdisk</code> are delivered by the <code>fdisk</code> binary package built from the util-linux source; <code>lsblk</code>, <code>blkid</code>, and <code>findmnt</code> are in the <code>util-linux</code> package.</div></div></div>
+    <div class="tab-panel" id="rockyPanel" role="tabpanel" aria-labelledby="rockyTab" hidden><div class="command-card"><div class="command-title">Rocky Linux packages</div><pre><code>sudo dnf install -y util-linux parted gdisk xfsprogs dosfstools
+# GParted is commonly installed from EPEL on Rocky Linux:
+sudo dnf install -y epel-release
+sudo dnf install -y gparted</code></pre><div class="command-note">On minimal Rocky servers, prefer CLI tools. A graphical desktop and display session are required to run GParted locally. Repository availability can vary by Rocky major release.</div></div></div>
+  </div>
+</section>
+
+<section class="section" id="fdisk">
+  <div class="section-head"><div class="section-title"><span class="section-number">7</span><div><h2>fdisk: interactive partitioning</h2><p class="section-sub">Use the replayable terminal to see the exact beginner workflow. The demo uses a loop device.</p></div></div><button class="button narrate" type="button" data-narrate="fdisk">🎧 Explain with Coach</button></div>
+  <div class="grid grid-2">
+    <div class="terminal"><div class="terminal-head"><div class="terminal-dots"><span></span><span></span><span></span></div><button class="button primary" type="button" id="fdiskReplay">↻ Replay fdisk demo</button></div><div class="terminal-output" id="fdiskOutput">Press “Replay fdisk demo”.</div><div class="demo-status" id="fdiskStatus" aria-live="polite">Demo ready.</div></div>
+    <div class="card"><h3>Essential fdisk keys</h3><table><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody><tr><td><kbd>m</kbd></td><td>Help</td></tr><tr><td><kbd>p</kbd></td><td>Print current layout</td></tr><tr><td><kbd>g</kbd></td><td>Create a new GPT partition table</td></tr><tr><td><kbd>n</kbd></td><td>Create a new partition</td></tr><tr><td><kbd>t</kbd></td><td>Change partition type identifier</td></tr><tr><td><kbd>d</kbd></td><td>Delete a partition entry</td></tr><tr><td><kbd>w</kbd></td><td>Write changes and exit</td></tr><tr><td><kbd>q</kbd></td><td>Quit without writing</td></tr></tbody></table><div class="callout ok"><strong>Important:</strong> normal <code>fdisk</code> partition-table edits are staged until <kbd>w</kbd> writes them. Treat the session as destructive anyway: verify the target device before opening it.</div></div>
+  </div>
+</section>
+
+<section class="section" id="parted">
+  <div class="section-head"><div class="section-title"><span class="section-number">8</span><div><h2>parted: clear and script-friendly</h2><p class="section-sub">This route creates the same layout non-interactively.</p></div></div><button class="button narrate" type="button" data-narrate="parted">🎧 Explain with Coach</button></div>
+  <div class="grid grid-2">
+    <div class="command-card"><div class="command-title"><span>Create GPT and two partitions</span><span class="risk care">CHANGES DISK</span></div><pre><code>sudo parted -s "$LOOP" mklabel gpt
+sudo parted -s "$LOOP" mkpart LAB_EXT4 ext4 1MiB 1025MiB
+sudo parted -s "$LOOP" mkpart LAB_XFS xfs 1025MiB 100%
+sudo partprobe "$LOOP"
+sudo udevadm settle
+lsblk "$LOOP"</code></pre><div class="command-note"><code>-s</code> means script mode. The partition boundaries start at 1 MiB for alignment.</div></div>
+    <div class="card"><h3>Important distinction</h3><p><code>parted mkpart</code> creates a partition entry. It does not create an ext4 or XFS filesystem.</p><div class="callout gold"><strong>After partitioning:</strong><br><code>sudo mkfs.ext4 "${LOOP}p1"</code><br><code>sudo mkfs.xfs -f "${LOOP}p2"</code></div><p>Then create mount points and use <code>mount</code>.</p></div>
+  </div>
+</section>
+
+<section class="section" id="gparted">
+  <div class="section-head"><div class="section-title"><span class="section-number">9</span><div><h2>GParted: visual partitioning</h2><p class="section-sub">A graphical workflow for desktop systems. The mock interface below explains what trainees should look for.</p></div></div><button class="button narrate" type="button" data-narrate="gparted">🎧 Explain with Coach</button></div>
+  <div class="grid grid-2">
+    <div class="gui-window" aria-label="GParted interface illustration"><div class="gui-titlebar"><strong>GParted</strong><span>/dev/loop0 (3.00 GiB)</span></div><div class="gui-toolbar"><span class="gui-pill">New</span><span class="gui-pill">Delete</span><span class="gui-pill">Resize/Move</span><span class="gui-pill">↶ Undo</span><span class="gui-pill">✓ Apply</span></div><div class="gui-disk"><div style="width:34%;background:color-mix(in srgb,var(--accent) 18%,var(--surface))">ext4<br>1 GiB</div><div style="width:66%;background:color-mix(in srgb,var(--accent-2) 18%,var(--surface))">xfs<br>2 GiB</div></div><div class="gui-list"><div><strong>Partition</strong><strong>Filesystem</strong><strong>Size</strong><strong>Mount</strong></div><div><span>/dev/loop0p1</span><span>ext4</span><span>1 GiB</span><span>not mounted</span></div><div><span>/dev/loop0p2</span><span>xfs</span><span>2 GiB</span><span>not mounted</span></div></div></div>
+    <div class="card"><h3>Safe GParted sequence</h3><ol><li>Select the correct device from the top-right device selector.</li><li>Confirm the disk size before changing anything.</li><li>Use <strong>Device → Create Partition Table</strong> and select GPT for a new lab disk.</li><li>Right-click unallocated space and choose <strong>New</strong>.</li><li>Review pending operations at the bottom.</li><li>Click the green checkmark only after verifying the device and operations.</li></ol><div class="callout danger"><strong>Do not launch GParted merely to “look around” as root on a production machine.</strong> Use <code>lsblk</code> for inspection.</div></div>
+  </div>
+</section>
+
+<section class="section" id="lab">
+  <div class="section-head"><div class="section-title"><span class="section-number">10</span><div><h2>Complete safe loopback lab</h2><p class="section-sub">This creates a 3 GiB disk image, partitions it, formats it, mounts it, verifies data, and cleans up.</p></div></div><button class="button narrate" type="button" data-narrate="lab">🎧 Explain with Coach</button></div>
+  <div class="card">
+    <div class="lab-nav" role="tablist" aria-label="Lab route"><button type="button" class="active" data-lab="labParted">Parted route</button><button type="button" data-lab="labFdisk">fdisk route</button><button type="button" data-lab="labCleanup">Verification & cleanup</button></div>
+    <div class="lab-pane" id="labParted">
+      <div class="step-list">
+        <div class="lab-step"><h3>Create and attach the virtual disk</h3><pre><code>mkdir -p ~/partition-lab
+truncate -s 3G ~/partition-lab/labdisk.img
+LOOP=$(sudo losetup --find --show --partscan ~/partition-lab/labdisk.img)
+echo "$LOOP"
+lsblk "$LOOP"</code></pre><p>Expected device: something like <code>/dev/loop7</code>.</p></div>
+        <div class="lab-step"><h3>Create a GPT layout</h3><pre><code>sudo parted -s "$LOOP" mklabel gpt
+sudo parted -s "$LOOP" mkpart LAB_EXT4 ext4 1MiB 1025MiB
+sudo parted -s "$LOOP" mkpart LAB_XFS xfs 1025MiB 100%
+sudo partprobe "$LOOP"
+sudo udevadm settle
+lsblk "$LOOP"</code></pre></div>
+        <div class="lab-step"><h3>Format the partitions</h3><pre><code>P1="${LOOP}p1"
+P2="${LOOP}p2"
+sudo mkfs.ext4 -F -L LAB_EXT4 "$P1"
+sudo mkfs.xfs -f -L LAB_XFS "$P2"
+lsblk -f "$LOOP"</code></pre></div>
+        <div class="lab-step"><h3>Mount and write test files</h3><pre><code>sudo mkdir -p /mnt/lab-ext4 /mnt/lab-xfs
+sudo mount "$P1" /mnt/lab-ext4
+sudo mount "$P2" /mnt/lab-xfs
+echo "ext4 lab works" | sudo tee /mnt/lab-ext4/proof.txt
+echo "xfs lab works" | sudo tee /mnt/lab-xfs/proof.txt
+findmnt /mnt/lab-ext4
+findmnt /mnt/lab-xfs
+df -h /mnt/lab-ext4 /mnt/lab-xfs</code></pre></div>
+      </div>
+    </div>
+    <div class="lab-pane" id="labFdisk" hidden>
+      <div class="step-list"><div class="lab-step"><h3>Create and attach the disk image</h3><pre><code>mkdir -p ~/partition-lab
+truncate -s 3G ~/partition-lab/labdisk.img
+LOOP=$(sudo losetup --find --show --partscan ~/partition-lab/labdisk.img)
+echo "$LOOP"</code></pre></div><div class="lab-step"><h3>Open fdisk</h3><pre><code>sudo fdisk "$LOOP"</code></pre><p>Inside fdisk enter: <kbd>g</kbd>, <kbd>n</kbd>, Enter, Enter, <code>+1G</code>, then <kbd>n</kbd>, Enter, Enter, Enter, then <kbd>p</kbd> and finally <kbd>w</kbd>.</p></div><div class="lab-step"><h3>Re-read and format</h3><pre><code>sudo partprobe "$LOOP"
+sudo udevadm settle
+P1="${LOOP}p1"
+P2="${LOOP}p2"
+sudo mkfs.ext4 -F -L LAB_EXT4 "$P1"
+sudo mkfs.xfs -f -L LAB_XFS "$P2"
+lsblk -f "$LOOP"</code></pre></div></div>
+    </div>
+    <div class="lab-pane" id="labCleanup" hidden>
+      <div class="step-list"><div class="lab-step"><h3>Practice an fstab entry without editing the real fstab</h3><pre><code>UUID1=$(sudo blkid -s UUID -o value "$P1")
+UUID2=$(sudo blkid -s UUID -o value "$P2")
+cat > ~/partition-lab/fstab.practice <<EOF
+UUID=$UUID1 /mnt/lab-ext4 ext4 defaults,nofail 0 2
+UUID=$UUID2 /mnt/lab-xfs   xfs  defaults,nofail 0 0
+EOF
+findmnt --verify --tab-file ~/partition-lab/fstab.practice</code></pre><p>For a real permanent data disk, back up <code>/etc/fstab</code>, use UUIDs, then test with <code>sudo findmnt --verify --fstab</code> and <code>sudo mount -a</code> before rebooting.</p></div><div class="lab-step"><h3>Verify content and ownership</h3><pre><code>cat /mnt/lab-ext4/proof.txt
+cat /mnt/lab-xfs/proof.txt
+ls -ld /mnt/lab-ext4 /mnt/lab-xfs</code></pre></div><div class="lab-step"><h3>Clean up</h3><pre><code>sudo umount /mnt/lab-ext4 /mnt/lab-xfs
+sudo losetup -d "$LOOP"
+rm -rf ~/partition-lab
+sudo rmdir /mnt/lab-ext4 /mnt/lab-xfs</code></pre><p>After cleanup, <code>lsblk</code> should no longer show the lab loop device.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="troubleshoot">
+  <div class="section-head"><div class="section-title"><span class="section-number">11</span><div><h2>Storage rescue simulator</h2><p class="section-sub">Select a scenario, diagnose it, and reveal the correct command path.</p></div></div><button class="button narrate" type="button" data-narrate="troubleshoot">🎧 Explain with Coach</button></div>
+  <div class="grid grid-2"><div class="card"><div class="tabs" id="scenarioTabs"><button class="tab-button" type="button" data-scenario="0" aria-selected="true">Mount error</button><button class="tab-button" type="button" data-scenario="1" aria-selected="false">Device busy</button><button class="tab-button" type="button" data-scenario="2" aria-selected="false">Partition missing</button><button class="tab-button" type="button" data-scenario="3" aria-selected="false">fstab failure</button></div><h3 id="scenarioPrompt"></h3><div class="choice-grid" id="scenarioChoices"></div><div class="feedback" id="scenarioFeedback" aria-live="polite"></div></div><div class="card"><h3>Reliable troubleshooting sequence</h3><ol><li>Run <code>lsblk -f</code>.</li><li>Check current mounts with <code>findmnt</code>.</li><li>Read filesystem identity with <code>blkid</code>.</li><li>Ask the kernel to re-read layout using <code>partprobe</code>.</li><li>Review kernel messages using <code>dmesg --level=err,warn | tail</code>.</li><li>Never format as a troubleshooting guess.</li></ol></div></div>
+</section>
+
+<section class="section" id="quiz">
+  <div class="section-head"><div class="section-title"><span class="section-number">12</span><div><h2>Disk Admin Challenge</h2><p class="section-sub">Answer all questions. The score updates immediately.</p></div></div><button class="button narrate" type="button" data-narrate="quiz">🎧 Explain with Coach</button></div>
+  <div class="grid grid-2" id="quizGrid">
+    <div class="quiz-card" data-answer="b"><h3>1. Best first command to inspect disks and mount points?</h3><div class="quiz-options"><button type="button" data-choice="a">free -h</button><button type="button" data-choice="b">lsblk -f</button><button type="button" data-choice="c">top</button></div><div class="quiz-feedback"></div></div>
+    <div class="quiz-card" data-answer="c"><h3>2. Which command creates an ext4 filesystem?</h3><div class="quiz-options"><button type="button" data-choice="a">parted mkpart</button><button type="button" data-choice="b">mount</button><button type="button" data-choice="c">mkfs.ext4</button></div><div class="quiz-feedback"></div></div>
+    <div class="quiz-card" data-answer="a"><h3>3. Recommended partition table for a new modern disk?</h3><div class="quiz-options"><button type="button" data-choice="a">GPT</button><button type="button" data-choice="b">MBR only</button><button type="button" data-choice="c">No partition table</button></div><div class="quiz-feedback"></div></div>
+    <div class="quiz-card" data-answer="b"><h3>4. Why use UUID in /etc/fstab?</h3><div class="quiz-options"><button type="button" data-choice="a">It increases disk speed</button><button type="button" data-choice="b">Device names may change</button><button type="button" data-choice="c">It formats automatically</button></div><div class="quiz-feedback"></div></div>
+    <div class="quiz-card" data-answer="c"><h3>5. Which fdisk key writes changes?</h3><div class="quiz-options"><button type="button" data-choice="a">p</button><button type="button" data-choice="b">q</button><button type="button" data-choice="c">w</button></div><div class="quiz-feedback"></div></div>
+    <div class="quiz-card" data-answer="a"><h3>6. Safest practice target?</h3><div class="quiz-options"><button type="button" data-choice="a">Loop device backed by an image file</button><button type="button" data-choice="b">Root NVMe disk</button><button type="button" data-choice="c">Any unmounted partition</button></div><div class="quiz-feedback"></div></div>
+  </div>
+  <div class="score-box"><div><strong>Score</strong><p>Correct answers remain highlighted.</p></div><div class="score" id="quizScore">0 / 6</div></div>
+</section>
+
+<section class="section" id="cheatsheet">
+  <div class="section-head"><div class="section-title"><span class="section-number">13</span><div><h2>Partitioning cheat sheet</h2><p class="section-sub">A compact revision page for lab and production preparation.</p></div></div><button class="button narrate" type="button" data-narrate="cheatsheet">🎧 Explain with Coach</button></div>
+  <div class="cheat-grid"><div class="cheat"><code>lsblk -f</code><span>Inspect disks, filesystems, UUIDs, mounts.</span></div><div class="cheat"><code>sudo fdisk /dev/sdX</code><span>Interactive partition editing.</span></div><div class="cheat"><code>sudo parted /dev/sdX print</code><span>Display partition table with parted.</span></div><div class="cheat"><code>sudo partprobe /dev/sdX</code><span>Ask kernel to re-read the partition table.</span></div><div class="cheat"><code>sudo mkfs.ext4 /dev/sdX1</code><span>Create ext4 filesystem.</span></div><div class="cheat"><code>sudo mkfs.xfs -f /dev/sdX2</code><span>Create XFS filesystem.</span></div><div class="cheat"><code>sudo mount /dev/sdX1 /data</code><span>Attach filesystem to a directory.</span></div><div class="cheat"><code>sudo blkid /dev/sdX1</code><span>Read UUID and filesystem metadata.</span></div><div class="cheat"><code>sudo findmnt --verify --fstab</code><span>Validate real fstab syntax.</span></div><div class="cheat"><code>sudo umount /data</code><span>Detach filesystem safely.</span></div></div>
+  <div class="callout danger"><strong>Replace <code>/dev/sdX</code> only after identifying the correct device.</strong> Never copy a sample device name blindly.</div>
+</section>
+
+<section class="section" id="references">
+  <div class="section-head"><div class="section-title"><span class="section-number">14</span><div><h2>Official references used for validation</h2><p class="section-sub">These links are optional reading. The training module itself remains fully standalone.</p></div></div></div>
+  <div class="grid grid-2">
+    <div class="card flat"><h3>Upstream documentation</h3><p><a href="https://www.gnu.org/software/parted/manual/parted.html" target="_blank" rel="noopener noreferrer">GNU Parted User Manual</a></p><p><a href="https://github.com/util-linux/util-linux" target="_blank" rel="noopener noreferrer">util-linux upstream project (fdisk, lsblk, losetup, findmnt)</a></p><p><a href="https://gparted.org/display-doc.php?name=help-manual" target="_blank" rel="noopener noreferrer">GParted Manual</a></p></div>
+    <div class="card flat"><h3>Distribution/package validation</h3><p><a href="https://packages.ubuntu.com/noble/fdisk" target="_blank" rel="noopener noreferrer">Ubuntu 24.04 fdisk package</a></p><p><a href="https://packages.ubuntu.com/noble/util-linux" target="_blank" rel="noopener noreferrer">Ubuntu 24.04 util-linux package</a></p><p><a href="https://packages.fedoraproject.org/pkgs/gparted/gparted/" target="_blank" rel="noopener noreferrer">Fedora/EPEL GParted package</a></p></div>
+  </div>
+  <div class="callout ok" style="margin-top:16px"><strong>Validation status:</strong> interactions were browser-tested at desktop and mobile widths. Command examples were checked against GNU Parted, util-linux packaging/documentation, GParted documentation, Ubuntu package metadata, and Fedora/EPEL package metadata. Audible TTS still depends on the browser/OS speech engine; the coach automatically remains usable in text mode when no voice is exposed.</div>
+</section>
+</main>
+
+<footer class="footer"><div class="wrap"><strong>Linux Partition Lab</strong><p>Standalone training reference. No external libraries, network calls, or real disks are required for the guided lab.</p></div></footer>
+
+<button class="coach-launcher" id="coachLauncher" type="button" aria-controls="learningCoach" aria-expanded="false"><span class="pulse" aria-hidden="true"></span>🎧 Learning Coach</button>
+<aside class="coach-panel" id="learningCoach" aria-label="Interactive English learning coach" aria-hidden="true">
+  <div class="coach-head">
+    <div class="coach-head-row">
+      <div><div class="coach-title">🎧 Learning Coach</div><div class="coach-section" id="coachSection">Section-aware • English by default</div></div>
+      <button class="coach-close" id="coachClose" type="button" aria-label="Minimize learning coach">×</button>
+    </div>
+    <div class="coach-progress" aria-label="Course progress"><span id="coachProgress"></span></div>
+  </div>
+  <div class="coach-controls">
+    <div class="coach-control-row">
+      <button class="primary" id="coachExplain" type="button">▶ Explain</button>
+      <button id="coachPause" type="button">⏸ Pause</button>
+      <button id="coachResume" type="button">⏯ Resume</button>
+      <button id="coachRepeat" type="button">↻ Repeat</button>
+      <button id="coachStop" type="button">⏹ Stop</button>
+      <button id="coachVoiceToggle" type="button">🔊 Voice on</button>
+    </div>
+    <div class="coach-settings">
+      <label>English voice<select id="coachVoice"><option value="auto">Automatic English</option></select></label>
+      <label>Speed<select id="coachRate"><option value="0.85">Slow</option><option value="1" selected>Normal</option><option value="1.12">Fast</option></select></label>
+    </div>
+  </div>
+  <div class="coach-conversation" id="coachConversation" aria-live="polite">
+    <div class="coach-bubble coach"><strong>Hi! I explain rather than read.</strong><br>Scroll to any section and press <em>Explain</em>, or start the guided lesson. After each explanation I’ll check understanding and adapt if needed.</div>
+    <div class="coach-status" id="coachStatus">Ready • English narration is enabled.</div>
+  </div>
+  <div class="coach-prompt">
+    <div id="coachPromptArea">
+      <div class="coach-prompt-title">What would you like to do?</div>
+      <div class="coach-actions"><button type="button" data-coach-action="guided">▶ Start guided lesson</button><button type="button" data-coach-action="current">Explain current section</button></div>
+    </div>
+    <div class="coach-ask"><input id="coachQuestion" type="text" placeholder="Ask: Why GPT? What does mount do?" aria-label="Ask the learning coach a question"><button id="coachAsk" type="button">Ask</button></div>
+    <div class="coach-tip">Offline coach: answers common questions from this module; no network or AI service is required.</div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="overviewText" hidden>Welcome to Linux Partition Lab. In this lesson you will learn how a raw disk becomes usable storage. First identify the correct disk. Then create a GPT partition table and partitions. Next ask the kernel to re-read the layout, create filesystems, mount them, and use UUID entries for persistent mounts. All practical exercises use a disposable loopback disk image so beginners can practice safely.</div>
+
+<script>
+'use strict';
+const $=(selector,root=document)=>root.querySelector(selector);
+const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
+const safeStore={get(key,fallback=null){try{return localStorage.getItem(key)??fallback}catch{return fallback}},set(key,value){try{localStorage.setItem(key,value)}catch{}}};
+function toast(message){const box=$('#toast');box.textContent=message;box.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>box.classList.remove('show'),1700)}
+
+function applyTheme(theme){document.documentElement.dataset.theme=theme;safeStore.set('partitionTheme',theme);$('#themeToggle').textContent=theme==='dark'?'☀️':'🌙';$('#themeToggle').setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme')}
+applyTheme(safeStore.get('partitionTheme','dark'));
+$('#themeToggle').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+
+$$('pre').forEach(pre=>{const button=document.createElement('button');button.type='button';button.className='copy-btn';button.textContent='Copy';button.addEventListener('click',async()=>{const text=pre.querySelector('code')?.innerText??pre.innerText;let copied=false;try{await navigator.clipboard.writeText(text);copied=true}catch{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();try{copied=document.execCommand('copy')}catch{}area.remove()}button.textContent=copied?'Copied':'Select text';toast(copied?'Command copied':'Clipboard blocked; select the command manually');setTimeout(()=>button.textContent='Copy',1400)});pre.append(button)});
+
+const checklist=$$('[data-check]');checklist.forEach((box,index)=>{box.checked=safeStore.get('safety-'+index,'0')==='1';box.addEventListener('change',()=>{safeStore.set('safety-'+index,box.checked?'1':'0');updateSafety()})});
+function updateSafety(){const done=checklist.filter(box=>box.checked).length;$('#safetyProgress').style.width=(done/checklist.length*100)+'%';$('#safetyProgressText').textContent=`${done} of ${checklist.length} safety checks complete`}
+updateSafety();
+
+const storyData=[
+  ['Step 1 — Disk','A raw disk is like empty land. It exists, but Linux cannot store normal files on it yet.'],
+  ['Step 2 — Partition table','GPT is the city map. It records where partitions start, end, and what identifiers they use.'],
+  ['Step 3 — Partitions','Partitions divide the disk into plots. They are still raw regions until filesystems are created.'],
+  ['Step 4 — Filesystem','Formatting creates the structures used to store directories, filenames, metadata, and file data.'],
+  ['Step 5 — Mount point','Mounting connects the filesystem to a Linux directory such as /data. The storage is now accessible.']
+];
+let storyIndex=0,storyTimer=null;
+function showStory(index){storyIndex=index;$$('.story-step').forEach((step,i)=>step.classList.toggle('active',i<=index));$('#storyCaption').innerHTML=`<strong>${storyData[index][0]}:</strong> ${storyData[index][1]}`}
+function replayStory(){clearInterval(storyTimer);showStory(0);$('#storyReplay').textContent='↻ Replaying…';storyTimer=setInterval(()=>{if(storyIndex>=storyData.length-1){clearInterval(storyTimer);$('#storyReplay').textContent='↻ Replay story';return}showStory(storyIndex+1)},760)}
+$('#storyReplay').addEventListener('click',replayStory);
+$('#storyNext').addEventListener('click',()=>showStory((storyIndex+1)%storyData.length));
+
+const diskStates=[
+  {title:'Raw disk',device:'/dev/loop0',html:'<div class="unallocated" style="width:100%"><span class="part-name">Unallocated</span><span class="part-small">3 GiB</span></div>',detail:'<strong>Raw disk:</strong> no partition table, partitions, filesystems, or mount points exist yet.'},
+  {title:'GPT partition table created',device:'/dev/loop0 • GPT',html:'<div class="unallocated" style="width:100%"><span class="part-name">GPT + unallocated</span><span class="part-small">3 GiB</span></div>',detail:'<strong>GPT exists:</strong> the disk has a modern partition map, but all space is still unallocated.'},
+  {title:'Two partitions created',device:'/dev/loop0 • GPT',parts:[{w:34,cls:'',name:'/dev/loop0p1',small:'1 GiB • raw',detail:'<strong>/dev/loop0p1:</strong> a 1 GiB partition. It has no filesystem yet.'},{w:66,cls:'p2',name:'/dev/loop0p2',small:'2 GiB • raw',detail:'<strong>/dev/loop0p2:</strong> a 2 GiB partition. It has no filesystem yet.'}],detail:'<strong>Partitions exist:</strong> click either partition for details. They still need filesystems.'},
+  {title:'Filesystems created',device:'/dev/loop0 • GPT',parts:[{w:34,cls:'',name:'LAB_EXT4',small:'ext4 • 1 GiB',detail:'<strong>LAB_EXT4:</strong> /dev/loop0p1 is formatted as ext4 and is ready to mount.'},{w:66,cls:'p2',name:'LAB_XFS',small:'XFS • 2 GiB',detail:'<strong>LAB_XFS:</strong> /dev/loop0p2 is formatted as XFS and is ready to mount.'}],detail:'<strong>Formatted:</strong> filesystems exist, but they are not yet attached to directories.'},
+  {title:'Filesystems mounted',device:'/mnt/lab-ext4 + /mnt/lab-xfs',parts:[{w:34,cls:'',name:'/mnt/lab-ext4',small:'ext4 mounted',detail:'<strong>/mnt/lab-ext4:</strong> files written here are stored in the ext4 partition.'},{w:66,cls:'p2',name:'/mnt/lab-xfs',small:'XFS mounted',detail:'<strong>/mnt/lab-xfs:</strong> files written here are stored in the XFS partition.'}],detail:'<strong>Mounted:</strong> Linux can now access both filesystems through directories.'},
+  {title:'Persistent mount plan',device:'UUID entries in /etc/fstab',parts:[{w:34,cls:'',name:'UUID=…',small:'ext4 • nofail',detail:'<strong>ext4 fstab entry:</strong> use UUID, mount point, filesystem type, options, dump, and fsck order.'},{w:66,cls:'p2',name:'UUID=…',small:'XFS • nofail',detail:'<strong>XFS fstab entry:</strong> validate with findmnt and mount -a before rebooting.'}],detail:'<strong>Persistent plan:</strong> UUID-based fstab entries can mount these filesystems automatically after boot.'}
+];
+function renderDisk(index){const state=diskStates[index];$('#diskStateTitle').textContent=state.title;$('#diskStateDevice').textContent=state.device;$$('[data-disk-step]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));if(state.html){$('#diskBar').innerHTML=state.html}else{$('#diskBar').innerHTML=state.parts.map(part=>`<button type="button" class="partition-button ${part.cls}" style="width:${part.w}%" data-detail="${part.detail.replaceAll('"','&quot;')}"><span class="part-name">${part.name}</span><span class="part-small">${part.small}</span></button>`).join('');$$('.partition-button',$('#diskBar')).forEach(button=>button.addEventListener('click',()=>$('#partitionDetails').innerHTML=button.dataset.detail))}$('#partitionDetails').innerHTML=state.detail}
+$$('[data-disk-step]').forEach(button=>button.addEventListener('click',()=>renderDisk(Number(button.dataset.diskStep))));
+
+$$('#diskChoice .choice').forEach(button=>button.addEventListener('click',()=>{$$('#diskChoice .choice').forEach(b=>b.classList.remove('correct','wrong'));const correct=button.dataset.correct==='true';button.classList.add(correct?'correct':'wrong');if(!correct)$('#diskChoice .choice[data-correct="true"]').classList.add('correct');$('#diskChoiceFeedback').innerHTML=correct?'<strong>Correct.</strong> /dev/sdb is separate, blank, and not mounted.':'<strong>Incorrect.</strong> The NVMe device contains the running operating system. /dev/sdb is the likely new lab disk.'}));
+
+function setupTabs(tabButtons,panels,getId){tabButtons.forEach(button=>button.addEventListener('click',()=>{tabButtons.forEach(b=>b.setAttribute('aria-selected','false'));panels.forEach(p=>p.hidden=true);button.setAttribute('aria-selected','true');$('#'+getId(button)).hidden=false}))}
+setupTabs([$('#ubuntuTab'),$('#rockyTab')],[$('#ubuntuPanel'),$('#rockyPanel')],button=>button.getAttribute('aria-controls'));
+
+const fdiskLines=[
+  '$ sudo fdisk "$LOOP"',
+  '',
+  'Welcome to fdisk. Changes will remain in memory only,',
+  'until you decide to write them.',
+  '',
+  'Command (m for help): g',
+  'Created a new GPT disklabel.',
+  '',
+  'Command (m for help): n',
+  'Partition number (1-128, default 1): [Enter]',
+  'First sector: [Enter]',
+  'Last sector, +/-sectors or +/-size: +1G',
+  'Created a new partition 1 of type Linux filesystem.',
+  '',
+  'Command (m for help): n',
+  'Partition number (2-128, default 2): [Enter]',
+  'First sector: [Enter]',
+  'Last sector: [Enter]',
+  'Created a new partition 2 of type Linux filesystem.',
+  '',
+  'Command (m for help): p',
+  'Device          Start       End   Sectors Size Type',
+  '/dev/loop0p1     2048   2099199   2097152   1G Linux filesystem',
+  '/dev/loop0p2  2099200   6291422   4192223   2G Linux filesystem',
+  '',
+  'Command (m for help): w',
+  'The partition table has been altered.',
+  'Syncing disks.'
+];
+let fdiskRun=0;
+function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function replayFdisk(){const run=++fdiskRun;const out=$('#fdiskOutput');out.textContent='';$('#fdiskStatus').textContent='Demo running…';$('#fdiskReplay').disabled=true;for(const line of fdiskLines){if(run!==fdiskRun)return;out.textContent+=line+'\n';out.scrollTop=out.scrollHeight;await sleep(line===''?130:230)}$('#fdiskStatus').textContent='Demo complete. No real disk was changed.';$('#fdiskReplay').disabled=false}
+$('#fdiskReplay').addEventListener('click',()=>{fdiskRun++;$('#fdiskReplay').disabled=false;replayFdisk()});
+
+$$('[data-lab]').forEach(button=>button.addEventListener('click',()=>{$$('[data-lab]').forEach(b=>b.classList.remove('active'));$$('.lab-pane').forEach(p=>p.hidden=true);button.classList.add('active');$('#'+button.dataset.lab).hidden=false}));
+
+const scenarios=[
+  {prompt:'mount: wrong fs type, bad option, bad superblock',choices:['Run mkfs immediately','Check lsblk -f and blkid; filesystem may be missing or wrong','Restart SSH','Add the user to wheel'],answer:1,fix:'Inspect first. If the intended partition has no filesystem, format that correct partition and retry the mount.'},
+  {prompt:'Device or resource busy',choices:['The disk is too small','The partition is mounted or used by a process','GPT is unsupported','The hostname is invalid'],answer:1,fix:'Check findmnt and lsof, stop the process if appropriate, then unmount before changing the layout.'},
+  {prompt:'New partition is not visible after writing the table',choices:['Run partprobe and udevadm settle','Format the whole disk','Change the shell','Delete /etc/fstab'],answer:0,fix:'Ask the kernel to re-read the partition table. A reboot may be required when the device is busy.'},
+  {prompt:'System enters emergency mode after an fstab edit',choices:['Install GParted','The fstab entry may be invalid or the device unavailable','Increase RAM','Recreate GPT'],answer:1,fix:'Correct the fstab entry. Prefer UUIDs, use nofail for non-critical disks, and test with findmnt --verify --fstab and mount -a before reboot.'}
+];
+let currentScenario=0;
+function loadScenario(index){currentScenario=index;$$('[data-scenario]').forEach((b,i)=>b.setAttribute('aria-selected',String(i===index)));const s=scenarios[index];$('#scenarioPrompt').textContent=s.prompt;$('#scenarioChoices').innerHTML=s.choices.map((choice,i)=>`<button type="button" class="choice" data-index="${i}">${choice}</button>`).join('');$('#scenarioFeedback').textContent='Choose the most reliable next step.';$$('#scenarioChoices .choice').forEach(button=>button.addEventListener('click',()=>{$$('#scenarioChoices .choice').forEach(b=>b.classList.remove('correct','wrong'));const chosen=Number(button.dataset.index);button.classList.add(chosen===s.answer?'correct':'wrong');if(chosen!==s.answer)$$('#scenarioChoices .choice')[s.answer].classList.add('correct');$('#scenarioFeedback').innerHTML=`<strong>${chosen===s.answer?'Correct':'Not the safest choice'}.</strong> ${s.fix}`}))}
+$$('[data-scenario]').forEach(button=>button.addEventListener('click',()=>loadScenario(Number(button.dataset.scenario))));loadScenario(0);
+
+const quizState=new Map();$$('.quiz-card').forEach((card,index)=>{$$('.quiz-options button',card).forEach(button=>button.addEventListener('click',()=>{$$('.quiz-options button',card).forEach(b=>b.classList.remove('correct','wrong'));const correct=button.dataset.choice===card.dataset.answer;button.classList.add(correct?'correct':'wrong');if(!correct)$(`.quiz-options button[data-choice="${card.dataset.answer}"]`,card).classList.add('correct');$('.quiz-feedback',card).textContent=correct?'Correct.':'Review the highlighted answer.';quizState.set(index,correct);updateQuizScore()}))});
+function updateQuizScore(){const correct=Array.from(quizState.values()).filter(Boolean).length;$('#quizScore').textContent=`${correct} / 6`}
+
+const courseSections=['safety','story','concepts','visualizer','identify','tools','os','fdisk','parted','gparted','lab','troubleshoot','quiz','cheatsheet'];
+const coachData={
+  safety:{title:'Safety before syntax',explain:'Before touching partitions, separate observation from modification. First inspect with lsblk, then confirm the device by size, filesystem, and mount point. In this course we use a loop device backed by a file, so a mistake does not target the computer\'s real disk.',alt:'Think of a hospital operating theatre. lsblk is the identity check on the wristband; fdisk and mkfs are the procedure. You never begin the procedure because a bed number looked familiar—you verify the patient first.',question:'You see /dev/nvme0n1 mounted at / and an unused /dev/sdb. Which should a beginner use for a destructive partitioning lab?',options:['/dev/nvme0n1','/dev/sdb after verifying it is the intended lab disk','Whichever name is shorter'],answer:1,why:'Correct target selection comes before every destructive command.'},
+  story:{title:'Build a Storage City',explain:'A raw disk is empty land. GPT is the map that records boundaries. Partitions are plots, a filesystem prepares each plot to hold files, and mounting gives Linux a doorway such as /data. Each step solves a different problem.',alt:'Imagine an empty office floor. The partition table is the floor plan, partitions are rooms, formatting installs shelves and filing systems, and mounting puts a labeled door in the hallway so people can enter the room.',question:'After creating a partition, what is still required before normal files can be stored there?',options:['A filesystem and then a mount point','Only a hostname','A new Linux user'],answer:0,why:'Partitioning defines a region; formatting creates file-storage structures; mounting exposes that filesystem in the directory tree.'},
+  concepts:{title:'Partition ≠ filesystem ≠ mount',explain:'Keep three layers distinct: a partition is a block range, a filesystem is the data structure created inside that range, and a mount point is a directory where that filesystem becomes visible. GPT sits one level above the partitions as the disk layout map.',alt:'Picture a bookcase. The partition is one shelf, the filesystem is the organizing system placed on that shelf, and the mount point is the label in the catalog that tells you where to find it.',question:'Which command changes a raw partition into an ext4 filesystem?',options:['mount','mkfs.ext4','lsblk'],answer:1,why:'mkfs.ext4 creates filesystem structures. mount only attaches an already-created filesystem to the directory tree.'},
+  visualizer:{title:'Disk lifecycle visualizer',explain:'Use the visualizer as a state machine. A disk moves from raw, to GPT, to partitions, to filesystems, to mounted filesystems, and finally to a persistent fstab plan. Notice that no stage can safely substitute for the previous one.',alt:'It is like provisioning an apartment: buy the floor, draw the rooms, furnish them, give them door numbers, then add them to the building directory so they can be found after restart.',question:'At the “two partitions created” stage, should mkfs.ext4 be run on the whole loop disk or on the intended partition?',options:['Whole loop disk','The intended partition, such as ${LOOP}p1','Either one'],answer:1,why:'The filesystem belongs inside the intended partition in this lab. Formatting the whole disk would overwrite the partitioned layout.'},
+  identify:{title:'Identify the correct disk',explain:'lsblk -f is the first-line map: it shows block-device hierarchy, filesystem types, labels, UUIDs, and mount points. fdisk -l adds partition-table detail. Treat an unexpected mounted filesystem as a stop sign until you understand it.',alt:'Before parking a moving truck, you check the street, building number, and apartment—not only the color of the door. Device name alone is not enough; verify several attributes.',question:'Which observation should make you stop before partitioning a device?',options:['It has a mount point such as / or /home','Its name contains sdb','It is larger than 1 GiB'],answer:0,why:'A mounted system filesystem may contain live data. Stop and investigate rather than assuming the device is disposable.'},
+  tools:{title:'Choosing a partition tool',explain:'fdisk is excellent for interactive terminal work, cfdisk adds a menu interface, parted is useful for explicit scripted layouts, sfdisk is powerful for repeatable definitions, and GParted is a GUI. The underlying safety rule is the same: confirm the target and understand when changes are committed.',alt:'These tools are different steering wheels on the same vehicle. Some are easier for manual driving, some are better for automation, but none prevents a crash if you select the wrong road.',question:'Which tool best fits a repeatable non-interactive layout in this beginner module?',options:['parted -s','top','free'],answer:0,why:'parted script mode is designed for non-interactive command execution; the module still verifies the resulting layout before formatting.'},
+  os:{title:'Ubuntu and Rocky preparation',explain:'The storage concepts are distribution-independent; package names and repositories differ. Ubuntu splits fdisk into its own binary package from the util-linux source, while Rocky provides core CLI tools through its standard repositories. GParted on Enterprise Linux commonly comes from EPEL.',alt:'The recipe is the same but the supermarkets differ. ext4, GPT, mount, and fdisk concepts stay the same; apt and dnf are simply different package counters.',question:'What changes most between Ubuntu and Rocky in this lesson?',options:['The meaning of GPT','The package installation commands','The definition of a partition'],answer:1,why:'The Linux storage model is shared; apt/dnf and repository availability are the main distribution-specific differences here.'},
+  fdisk:{title:'fdisk interactive workflow',explain:'fdisk opens an interactive partition-table editor. In this lab, g creates GPT, n creates partitions, p previews the in-memory layout, and w writes the partition table. q exits without writing normal staged changes. Always preview before w.',alt:'Think of fdisk as editing a draft blueprint. You can sketch rooms and inspect the plan; w is the signature that files the blueprint with the building office.',question:'You created the wrong partition in fdisk but have not pressed w. What is the safest beginner action?',options:['Press q and start again','Run mkfs immediately','Reboot without thinking'],answer:0,why:'Before writing the table, quitting is a simple way to abandon the staged layout and restart carefully.'},
+  parted:{title:'parted scripted workflow',explain:'parted can change the partition table directly in command or script mode. mklabel gpt creates the GPT map; mkpart creates partition entries. Crucially, mkpart does not create ext4 or XFS filesystems—the later mkfs commands do that.',alt:'parted draws and records the room boundaries, but it does not furnish the rooms. mkfs is the furnishing step.',question:'What does `parted ... mkpart ... ext4 ...` do in this lab?',options:['It creates an ext4 filesystem','It creates a partition entry with an ext4 filesystem-type hint, but not the filesystem itself','It mounts the partition'],answer:1,why:'GNU Parted documents mkpart as creating a partition without creating the filesystem.'},
+  gparted:{title:'GParted visual workflow',explain:'GParted makes disk layout visible and queues many operations before you apply them. Select the correct device, check its size, create or modify the layout, review Pending Operations, then apply only when the queue matches your intent.',alt:'GParted is like an online shopping cart for disk changes: adding items to the cart is not the same as placing the order. Review the cart before Apply.',question:'What should you review immediately before clicking Apply in GParted?',options:['CPU temperature','The selected device and pending operations','SSH history'],answer:1,why:'GParted explicitly queues operations; the final review is the chance to catch a wrong device or wrong action.'},
+  lab:{title:'Safe loopback lab',explain:'The lab creates a sparse 3 GiB image file and attaches it as a loop block device with partition scanning enabled. You then partition, format, mount, write proof files, verify, and detach it. This mirrors real administration while keeping the target disposable.',alt:'It is a flight simulator for storage administration. The controls behave like the real cockpit, but the “disk” is a practice image file you can throw away afterward.',question:'Why does the lab use `losetup --partscan`?',options:['To expose partition devices after the partition table is created','To encrypt the disk','To make the file larger'],answer:0,why:'Partition scanning allows the kernel to create child partition devices for the loop-backed disk.'},
+  troubleshoot:{title:'Storage rescue mindset',explain:'Troubleshooting starts with evidence, not formatting. Re-check identity with lsblk -f and blkid, inspect mounts with findmnt, ask the kernel to re-read the layout when needed, and examine kernel messages. mkfs is never a generic repair command.',alt:'A storage error is a detective case. Photograph the scene first; do not bulldoze the building because a door would not open.',question:'A mount fails with “wrong fs type”. What is the best first move?',options:['Run mkfs immediately','Inspect lsblk -f and blkid to confirm what is actually on the device','Delete the partition'],answer:1,why:'The error has multiple possible causes. Identify the filesystem and target before taking any destructive action.'},
+  quiz:{title:'Disk Admin Challenge',explain:'The quiz is retrieval practice. Try answering before scrolling back. A wrong answer is useful: explain why your choice was wrong, then retry from memory instead of memorizing the highlighted button.',alt:'Treat each question like a tiny incident ticket. Your goal is not to guess the command; it is to name the state of the disk and the safest next action.',question:'What is the best learning strategy after a wrong quiz answer?',options:['Memorize the letter','Explain the reason, revisit the concept, and retry','Skip the topic forever'],answer:1,why:'Active recall plus correction builds a more durable mental model than memorizing an answer position.'},
+  cheatsheet:{title:'Cheat sheet and production habit',explain:'The cheat sheet is a memory aid, not a copy-paste script. Replace placeholders only after inspecting the actual host. In production, write down the intended device, partition, filesystem, mount point, and rollback plan before executing destructive commands.',alt:'A pilot checklist is useful because the pilot already understands the aircraft. The checklist supports judgment; it does not replace it.',question:'Before replacing /dev/sdX in a sample command, what should you do?',options:['Guess from past experience','Identify and verify the actual target with inspection commands','Use /dev/sda because it is common'],answer:1,why:'Sample device names are placeholders. Real device identity must be verified on the actual system.'}
+};
+
+let coachCurrent='safety',coachLastText='',coachLastMode='explain',coachUtterance=null,coachVoiceEnabled=true,coachGuideMode=false,coachPendingEnd=null;
+function coachOpen(open=true){document.body.classList.toggle('coach-open',open);$('#learningCoach').setAttribute('aria-hidden',String(!open));$('#coachLauncher').setAttribute('aria-expanded',String(open));safeStore.set('partitionCoachOpen',open?'1':'0')}
+function coachBubble(text,who='coach'){const d=document.createElement('div');d.className=`coach-bubble ${who}`;d.innerHTML=text;$('#coachConversation').insertBefore(d,$('#coachStatus'));$('#coachConversation').scrollTop=$('#coachConversation').scrollHeight;return d}
+function coachStatus(text){$('#coachStatus').textContent=text;$('#coachConversation').scrollTop=$('#coachConversation').scrollHeight}
+function coachSetCurrent(id){if(!coachData[id])return;coachCurrent=id;const i=courseSections.indexOf(id);$('#coachSection').textContent=`${i+1} / ${courseSections.length} • ${coachData[id].title}`;$('#coachProgress').style.width=`${((i+1)/courseSections.length)*100}%`;$$('.narrate').forEach(b=>b.classList.toggle('coach-current',b.dataset.narrate===id))}
+function englishVoices(){if(!('speechSynthesis' in window))return [];return speechSynthesis.getVoices().filter(v=>/^en([_-]|$)/i.test(v.lang||''))}
+function loadCoachVoices(){const select=$('#coachVoice');const previous=select.value;select.innerHTML='<option value="auto">Automatic English</option>';englishVoices().forEach((voice,index)=>{const o=document.createElement('option');o.value=String(index);o.textContent=`${voice.name} (${voice.lang})`;select.append(o)});if(previous && $(`option[value="${previous}"]`,select))select.value=previous;coachStatus(englishVoices().length?'Ready • English voice detected.':'Ready • English text is available; your browser has not exposed a speech voice yet.')}
+function selectedCoachVoice(){const voices=englishVoices();const v=$('#coachVoice').value;if(v!=='auto'&&voices[Number(v)])return voices[Number(v)];return voices.find(x=>x.default)||voices.find(x=>/^en[-_]US$/i.test(x.lang||''))||voices.find(x=>/^en[-_]GB$/i.test(x.lang||''))||voices.find(x=>/^en[-_]IN$/i.test(x.lang||''))||voices[0]||null}
+function coachSpeak(text,onEnd=null){coachLastText=text;coachPendingEnd=onEnd;if(!coachVoiceEnabled){coachStatus('Voice off • explanation shown as text.');if(onEnd)setTimeout(onEnd,180);return}if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){coachStatus('Speech is unavailable in this browser • using text mode.');if(onEnd)setTimeout(onEnd,180);return}speechSynthesis.cancel();coachUtterance=new SpeechSynthesisUtterance(text);const voice=selectedCoachVoice();coachUtterance.lang=voice?.lang||'en-US';if(voice)coachUtterance.voice=voice;coachUtterance.rate=Number($('#coachRate').value)||1;coachUtterance.pitch=1;coachUtterance.onstart=()=>coachStatus(`Speaking ${coachData[coachCurrent]?.title||'lesson'} in English…`);coachUtterance.onpause=()=>coachStatus('Paused • press Resume when ready.');coachUtterance.onresume=()=>coachStatus('Narration resumed.');coachUtterance.onend=()=>{coachStatus('Explanation complete.');const fn=coachPendingEnd;coachPendingEnd=null;if(fn)fn()};coachUtterance.onerror=e=>{coachStatus(`Speech engine unavailable (${e.error||'unknown'}). Continuing in text mode.`);const fn=coachPendingEnd;coachPendingEnd=null;if(fn)fn()};speechSynthesis.speak(coachUtterance)}
+function renderCoachPrompt(html){$('#coachPromptArea').innerHTML=html;bindCoachPromptActions()}
+function understandingPrompt(id){renderCoachPrompt(`<div class="coach-prompt-title">Did that make sense?</div><div class="coach-actions"><button type="button" data-coach-action="understood">✅ Yes — quiz me</button><button type="button" data-coach-action="analogy">🧠 Not yet — another analogy</button><button type="button" data-coach-action="repeat">↻ Repeat explanation</button><button type="button" data-coach-action="question-focus">❓ I have a question</button></div>`)}
+function checkpointPrompt(id){const d=coachData[id];renderCoachPrompt(`<div class="coach-prompt-title">Quick check: ${d.question}</div><div class="coach-actions">${d.options.map((o,i)=>`<button type="button" data-coach-choice="${i}">${o}</button>`).join('')}</div>`);$$('[data-coach-choice]').forEach(b=>b.addEventListener('click',()=>answerCheckpoint(id,Number(b.dataset.coachChoice))))}
+function answerCheckpoint(id,choice){const d=coachData[id],correct=choice===d.answer;coachBubble(`<strong>${correct?'Correct ✅':'Not quite yet.'}</strong> ${d.why}`);if(correct){coachSpeak(`Correct. ${d.why}`,()=>renderCoachPrompt(`<div class="coach-prompt-title">Nice. What next?</div><div class="coach-actions"><button type="button" data-coach-action="next">Next section →</button><button type="button" data-coach-action="micro">🎯 Give me a mini incident</button><button type="button" data-coach-action="repeat">↻ Replay this concept</button><button type="button" data-coach-action="question-focus">❓ Ask something</button></div>`))}else{coachSpeak(`Not quite. ${d.why}`,()=>renderCoachPrompt(`<div class="coach-prompt-title">Want a different mental model?</div><div class="coach-actions"><button type="button" data-coach-action="analogy">🧠 Different analogy</button><button type="button" data-coach-action="checkpoint">Try question again</button></div>`))}}
+function explainCoach(id=coachCurrent,mode='explain'){if(!coachData[id])return;coachOpen(true);coachSetCurrent(id);coachLastMode=mode;const d=coachData[id];const text=mode==='alt'?d.alt:d.explain;coachBubble(`<strong>${mode==='alt'?'Another way to picture it':'Coach explanation — '+d.title}</strong><br>${text}`);coachSpeak(text,()=>understandingPrompt(id))}
+function nextCoachSection(){const i=courseSections.indexOf(coachCurrent);if(i<courseSections.length-1){const next=courseSections[i+1];coachSetCurrent(next);document.getElementById(next)?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>explainCoach(next),520)}else{coachBubble('<strong>Course loop complete 🎉</strong><br>Use the Disk Admin Challenge for final recall, or ask the coach to revisit any weak section.');renderCoachPrompt('<div class="coach-prompt-title">Finish with retrieval practice?</div><div class="coach-actions"><button type="button" data-coach-action="quiz-go">Go to quiz</button><button type="button" data-coach-action="guided">Restart guided lesson</button></div>')}}
+function miniIncident(id){const incidents={safety:'A colleague says, “I think /dev/sdb is the new disk.” What evidence do you demand before touching it? Answer: lsblk -f, size, mounts, and the change ticket or VM layout.',identify:'A VM gains a second 20 GiB disk, but lsblk shows one 20 GiB device already mounted at /data. Do not assume it is new—correlate device size, mount state, and hypervisor attachment.',fdisk:'You are in fdisk and realize partition 1 is the wrong size before w. Safest move for a beginner: q and restart the layout rather than improvising on a live target.',parted:'A script ran mkpart successfully, but mount says unknown filesystem. That is expected until mkfs creates the filesystem.',gparted:'The GParted queue shows “delete /dev/sdb1” above your intended create operation. Stop and clear or correct the pending queue before Apply.',lab:'The loop lab succeeds until /dev/loop7p1 is missing. Re-check losetup --partscan, run partprobe, settle udev, and inspect lsblk before formatting anything.',troubleshoot:'A disk will not mount after reboot. Check the fstab UUID against blkid before assuming corruption.'};const text=incidents[id]||`Production moment: describe the disk state for “${coachData[id].title}” before choosing a command. If you cannot name the current state and desired next state, inspect again.`;coachBubble(`<strong>🎯 Mini incident</strong><br>${text}`);coachSpeak(text,()=>understandingPrompt(id))}
+function coachAnswerQuestion(q){const t=q.trim();if(!t)return;coachBubble(t,'user');const x=t.toLowerCase();let a='I can answer common topics in this standalone module. Try asking about GPT versus MBR, partition versus filesystem, mount, fdisk, parted, GParted, loop devices, UUID/fstab, ext4/XFS, or lsblk.';
+if(/gpt|mbr|partition table/.test(x))a='GPT is the modern partition-table format used in this course. It stores partition boundaries and identifiers. MBR is older and has legacy constraints. For a new general-purpose Linux disk, GPT is normally the better default unless a compatibility requirement says otherwise.';
+else if(/partition.*filesystem|filesystem.*partition|difference.*partition/.test(x))a='A partition is a range of sectors. A filesystem is the data structure created inside a partition so files and directories can exist. They are separate steps: partition first, then mkfs.';
+else if(/mount|mount point/.test(x))a='Mounting attaches an existing filesystem to the Linux directory tree. The mount point is just a directory, such as /data; after mounting, accessing that directory accesses the filesystem.';
+else if(/fdisk/.test(x))a='fdisk is an interactive partition-table editor. In this lab: g creates GPT, n creates a partition, p previews, w writes, and q exits without writing normal staged changes.';
+else if(/parted/.test(x))a='parted supports interactive and command-line use. In script mode, mklabel gpt and mkpart change the partition table directly. mkpart does not create the filesystem; use mkfs afterward.';
+else if(/gparted/.test(x))a='GParted is a graphical partition editor. It queues many actions as Pending Operations. Verify the selected device and entire queue before clicking Apply.';
+else if(/loop|losetup/.test(x))a='A loop device lets a regular file behave like a block device. The lab uses losetup --find --show --partscan so the image can be partitioned like a disk and its child partitions can appear as loopXp1, loopXp2, and so on.';
+else if(/uuid|fstab/.test(x))a='UUID identifies a filesystem independently of transient device names such as /dev/sdb1. fstab can use UUID=... so persistent mounts are less dependent on device enumeration. Always validate fstab before rebooting.';
+else if(/ext4|xfs/.test(x))a='ext4 and XFS are filesystems. This lab uses both so you can see that partitioning is separate from filesystem choice. Create them with mkfs.ext4 and mkfs.xfs on the intended partitions.';
+else if(/lsblk|blkid|findmnt/.test(x))a='lsblk shows block-device hierarchy; lsblk -f adds filesystem metadata. blkid reads filesystem identity such as UUID and type. findmnt focuses on mounted filesystems and fstab-style mount data.';
+coachBubble(a);coachSpeak(a);}
+function bindCoachPromptActions(){$$('[data-coach-action]',$('#coachPromptArea')).forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.coachAction;if(a==='guided'){coachGuideMode=true;coachSetCurrent('safety');document.getElementById('safety')?.scrollIntoView({behavior:'smooth'});setTimeout(()=>explainCoach('safety'),420)}else if(a==='current')explainCoach(coachCurrent);else if(a==='understood')checkpointPrompt(coachCurrent);else if(a==='analogy')explainCoach(coachCurrent,'alt');else if(a==='repeat')coachSpeak(coachLastText,()=>understandingPrompt(coachCurrent));else if(a==='checkpoint')checkpointPrompt(coachCurrent);else if(a==='next')nextCoachSection();else if(a==='micro')miniIncident(coachCurrent);else if(a==='question-focus')$('#coachQuestion').focus();else if(a==='quiz-go'){coachSetCurrent('quiz');document.getElementById('quiz')?.scrollIntoView({behavior:'smooth'});setTimeout(()=>explainCoach('quiz'),420)}}))}
+
+$('#coachLauncher').addEventListener('click',()=>coachOpen(true));$('#coachClose').addEventListener('click',()=>coachOpen(false));$('#openCoach').addEventListener('click',()=>coachOpen(true));$('#startGuidedLesson').addEventListener('click',()=>{coachOpen(true);coachGuideMode=true;coachSetCurrent('safety');document.getElementById('safety')?.scrollIntoView({behavior:'smooth'});setTimeout(()=>explainCoach('safety'),380)});$('#coachExplain').addEventListener('click',()=>explainCoach(coachCurrent));$('#coachPause').addEventListener('click',()=>{if('speechSynthesis'in window){speechSynthesis.pause();coachStatus('Paused • press Resume when ready.')}});$('#coachResume').addEventListener('click',()=>{if('speechSynthesis'in window){speechSynthesis.resume();coachStatus('Narration resumed.')}});$('#coachRepeat').addEventListener('click',()=>{if(coachLastText){coachBubble('<strong>↻ Replaying the last explanation.</strong>');coachSpeak(coachLastText,()=>understandingPrompt(coachCurrent))}else explainCoach(coachCurrent)});$('#coachStop').addEventListener('click',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();coachPendingEnd=null;coachStatus('Stopped. You can replay or choose another section.')});$('#coachVoiceToggle').addEventListener('click',()=>{coachVoiceEnabled=!coachVoiceEnabled;$('#coachVoiceToggle').textContent=coachVoiceEnabled?'🔊 Voice on':'🔇 Voice off';$('#learningCoach').classList.toggle('coach-voice-off',!coachVoiceEnabled);safeStore.set('partitionCoachVoice',coachVoiceEnabled?'1':'0');if(!coachVoiceEnabled&&'speechSynthesis'in window)speechSynthesis.cancel();coachStatus(coachVoiceEnabled?'English voice enabled.':'Voice disabled • coach will continue with text and interactions.')});$('#coachAsk').addEventListener('click',()=>{coachAnswerQuestion($('#coachQuestion').value);$('#coachQuestion').value=''});$('#coachQuestion').addEventListener('keydown',e=>{if(e.key==='Enter'){$('#coachAsk').click()}});
+$$('.narrate').forEach(button=>button.addEventListener('click',()=>{coachSetCurrent(button.dataset.narrate);coachOpen(true);explainCoach(button.dataset.narrate)}));
+const sectionObserver=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible&&coachData[visible.target.id])coachSetCurrent(visible.target.id)},{rootMargin:'-20% 0px -62% 0px',threshold:[0,.1,.25,.5]});courseSections.forEach(id=>{const el=document.getElementById(id);if(el)sectionObserver.observe(el)});
+coachVoiceEnabled=safeStore.get('partitionCoachVoice','1')!=='0';$('#coachVoiceToggle').textContent=coachVoiceEnabled?'🔊 Voice on':'🔇 Voice off';$('#learningCoach').classList.toggle('coach-voice-off',!coachVoiceEnabled);coachSetCurrent('safety');bindCoachPromptActions();if('speechSynthesis'in window){loadCoachVoices();speechSynthesis.addEventListener?.('voiceschanged',loadCoachVoices);setTimeout(loadCoachVoices,300);setTimeout(loadCoachVoices,1000)}else coachStatus('Speech is unavailable in this browser • coach works in text mode.');if(window.innerWidth>=1100&&safeStore.get('partitionCoachOpen','1')==='1')coachOpen(true);
+
+renderDisk(0);
+</script>
+</body>
+</html>
